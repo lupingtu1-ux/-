@@ -966,30 +966,3 @@
             const newTitle = document.getElementById('input-title').value.trim() || DEFAULT_WISH.title;
             const newBody = document.getElementById('input-body').value.trim() || DEFAULT_WISH.body;
             const newSign = document.getElementById('input-sign').value.trim() || DEFAULT_WISH.sign;
-
-            currentWish = { title: newTitle, body: newBody, sign: newSign };
-            
-            // 永久写入本地存储
-            localStorage.setItem('christmas_wish_data', JSON.stringify(currentWish));
-
-            updateWishDisplay(currentWish);
-            wishModal.classList.remove('show');
-        });
-
-        // 恢复默认
-        resetWishBtn.addEventListener('click', () => {
-            currentWish = DEFAULT_WISH;
-            localStorage.removeItem('christmas_wish_data');
-            updateWishDisplay(DEFAULT_WISH);
-            wishModal.classList.remove('show');
-        });
-
-        // 点击弹窗外部阴影关闭
-        wishModal.addEventListener('click', (e) => {
-            if (e.target === wishModal) {
-                wishModal.classList.remove('show');
-            }
-        });
-    </script>
-</body>
-</html>
