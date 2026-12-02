@@ -1,2082 +1,1607 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>手绘水彩圣诞魔法动态电子贺卡</title>
-  <!-- 引入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 引入优雅衬线体与手写字体 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Great+Vibes&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Le Lait & Dentelle — 明亮优雅蕾丝3D电子手帐本</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 优雅花体与古典衬线体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Noto+Serif+SC:wght@400;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 30%, #1d2647 0%, #0d1224 100%);
-      font-family: 'Noto Serif SC', serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
+    <style>
+        :root {
+            --paper-ivory: #fbf9f4;
+            --paper-cream: #f4efe4;
+            --paper-aged: #e8dfcc;
+            --ink-dark: #2c2520;
+            --gold-accent: #b8975a;
+            --lace-white: #ffffff;
+        }
 
-    /* 竖版精致贺卡容器（严格还原插画比例 3:4.2） */
-    #card-frame {
-      position: relative;
-      width: min(94vw, calc(92vh * 0.715));
-      height: min(92vh, calc(94vw / 0.715));
-      border-radius: 22px;
-      box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(255, 240, 210, 0.22),
-        inset 0 0 30px rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-      background: #172347;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #e5dec9;
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            color: var(--ink-dark);
+            user-select: none;
+        }
 
-    /* 水彩纸张真实肌理叠层 */
-    .watercolor-paper-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 15;
-      opacity: 0.24;
-      mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.75'/%3E%3C/svg%3E");
-    }
+        /* 优雅明亮的书桌场景背景（温润奶油色系与柔和自然光晕） */
+        .bright-desk-scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(255, 252, 245, 0.95) 0%, rgba(238, 230, 212, 0.9) 65%, rgba(212, 201, 178, 0.95) 100%),
+                linear-gradient(135deg, #f6f0e2 0%, #e2d7c0 100%);
+        }
 
-    /* 水彩边缘暗角 */
-    .watercolor-vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 16;
-      box-shadow: inset 0 0 42px rgba(10, 15, 34, 0.55);
-      border-radius: 22px;
-    }
+        /* 温柔自然光晕 */
+        .ambient-glow {
+            position: absolute;
+            top: -15%;
+            left: 20%;
+            width: 60vw;
+            height: 60vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(245, 235, 210, 0.3) 50%, transparent 75%);
+            pointer-events: none;
+            z-index: 1;
+        }
 
-    /* 字体样式 */
-    .font-script {
-      font-family: 'Great Vibes', cursive;
-    }
-    .font-cinzel {
-      font-family: 'Cinzel Decorative', serif;
-    }
+        .desk-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            box-shadow: inset 0 0 100px rgba(120, 102, 74, 0.18);
+            z-index: 2;
+        }
 
-    /* 魔法按钮呼吸光晕 */
-    @keyframes pulseGlow {
-      0%, 100% {
-        box-shadow: 0 0 18px rgba(255, 223, 128, 0.55), 0 6px 20px rgba(0, 0, 0, 0.35);
-        transform: translateY(0) scale(1);
-      }
-      50% {
-        box-shadow: 0 0 30px rgba(255, 223, 128, 0.9), 0 8px 25px rgba(0, 0, 0, 0.45);
-        transform: translateY(-2px) scale(1.03);
-      }
-    }
+        /* 9:16 竖版书本 3D 舞台 */
+        .book-viewport {
+            position: relative;
+            z-index: 10;
+            height: min(84vh, calc(88vw * 16 / 9));
+            aspect-ratio: 9 / 16;
+            perspective: 2400px;
+            perspective-origin: 45% 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    .btn-magic {
-      animation: pulseGlow 2.4s infinite ease-in-out;
-      background: linear-gradient(135deg, rgba(255, 245, 214, 0.94) 0%, rgba(246, 209, 134, 0.94) 100%);
-      color: #3b2314;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-    }
+        /* 外部优雅浅色皮质/压花卡纸底托 */
+        .book-binder-shell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 6px 14px 14px 6px;
+            background: linear-gradient(135deg, #f5efe2 0%, #dfd2bd 60%, #cebe9e 100%);
+            padding: 10px 10px 10px 14px;
+            box-shadow:
+                -12px 20px 45px rgba(92, 78, 56, 0.28),
+                0 6px 18px rgba(92, 78, 56, 0.2),
+                inset 2px 0 6px rgba(255, 255, 255, 0.8),
+                inset -2px -2px 6px rgba(140, 120, 92, 0.3);
+            border: 1px solid rgba(186, 160, 120, 0.5);
+            transform-style: preserve-3d;
+        }
 
-    .btn-glass {
-      background: rgba(20, 29, 58, 0.55);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 244, 214, 0.28);
-      color: #fff6e0;
-      transition: all 0.25s ease;
-    }
+        /* 左侧书脊压痕 */
+        .book-binder-shell::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 2px;
+            bottom: 2px;
+            width: 7px;
+            background: linear-gradient(90deg, rgba(160,138,104,0.4), rgba(255,255,255,0.7), rgba(160,138,104,0.3));
+            border-radius: 2px;
+            z-index: 5;
+            pointer-events: none;
+        }
 
-    .btn-glass:hover {
-      background: rgba(38, 52, 96, 0.75);
-      border-color: rgba(255, 228, 158, 0.65);
-      transform: translateY(-1px);
-    }
+        /* 3D 书页堆栈 */
+        .pages-3d-stack {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
 
-    /* 祝福语浮现动画 */
-    @keyframes blessingFadeUp {
-      0% {
-        opacity: 0;
-        transform: translateY(16px) scale(0.96);
-        filter: blur(4px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
-    }
+        /* 纸张厚度立体侧边 */
+        .paper-thickness-edge {
+            position: absolute;
+            inset: 1px 0 1px 0;
+            background: #ede3ce;
+            border-radius: 2px 10px 10px 2px;
+            box-shadow:
+                3px 0 0 #f5efe2,
+                5px 1px 0 #d9cca8,
+                7px 2px 0 #e6dcc0,
+                9px 3px 6px rgba(100, 85, 62, 0.22);
+            transform: translateZ(-2px);
+            pointer-events: none;
+        }
 
-    .blessing-card-enter {
-      animation: blessingFadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-  </style>
+        /* 单张 3D 双面书页 */
+        .sheet-3d {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 1.05s cubic-bezier(0.25, 0.85, 0.35, 1);
+            will-change: transform;
+        }
+
+        .sheet-3d.dragging {
+            transition: none !important;
+        }
+
+        .sheet-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 2px 10px 10px 2px;
+            overflow: hidden;
+        }
+
+        .sheet-face.front {
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
+
+        .sheet-face.back {
+            transform: rotateY(180deg);
+            border-radius: 10px 2px 2px 10px;
+            z-index: 1;
+        }
+
+        /* 翻页时的动态折痕光影 */
+        .flip-shadow-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 45;
+            transition: opacity 0.35s ease;
+        }
+
+        .sheet-face.front .flip-shadow-overlay {
+            background: linear-gradient(
+                to right,
+                rgba(80, 65, 45, 0.18) 0%,
+                rgba(255, 255, 255, 0.35) 5%,
+                transparent 18%,
+                transparent 82%,
+                rgba(120, 100, 75, 0.12) 100%
+            );
+        }
+
+        .sheet-face.back .flip-shadow-overlay {
+            background: linear-gradient(
+                to left,
+                rgba(80, 65, 45, 0.2) 0%,
+                rgba(255, 255, 255, 0.3) 6%,
+                transparent 20%,
+                transparent 80%,
+                rgba(100, 85, 62, 0.15) 100%
+            );
+        }
+
+        .dynamic-curl-shade {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 46;
+            background: linear-gradient(
+                90deg,
+                rgba(0,0,0,0) 0%,
+                rgba(255,255,255,0.4) 35%,
+                rgba(100,80,60,0.15) 72%,
+                rgba(60,45,30,0.25) 100%
+            );
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .sheet-3d.is-flipping .dynamic-curl-shade {
+            opacity: 1;
+        }
+
+        /* 明亮优雅的奶油色纸张与微雕点阵质感 */
+        .bright-parchment {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-ivory);
+            background-image:
+                radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.95) 30%, rgba(244, 238, 224, 0.8) 75%, rgba(222, 210, 188, 0.9) 100%),
+                radial-gradient(circle at 12% 14%, rgba(210, 195, 168, 0.25) 0%, transparent 30%),
+                radial-gradient(circle at 88% 86%, rgba(200, 184, 156, 0.25) 0%, transparent 32%);
+            box-shadow: inset 14px 0 28px rgba(130, 110, 85, 0.12);
+        }
+
+        .bright-parchment-back {
+            background-color: #f2ebd9;
+            background-image:
+                radial-gradient(ellipse at 50% 50%, rgba(250, 246, 235, 0.9) 28%, rgba(234, 222, 202, 0.85) 80%, rgba(210, 195, 170, 0.9) 100%);
+            box-shadow: inset -14px 0 28px rgba(130, 110, 85, 0.14);
+        }
+
+        /* 浅色复古封面纸 */
+        .bright-cover-paper {
+            background-color: #f7f3e9;
+            background-image:
+                radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, 0.98) 0%, rgba(242, 234, 216, 0.9) 85%, #dcd0b2 100%);
+            color: #382e25;
+            box-shadow: inset 16px 0 30px rgba(120, 100, 75, 0.16), inset 0 0 35px rgba(120, 100, 75, 0.12);
+        }
+
+        /* SVG 纸面微粒纤维 */
+        .paper-grain {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.22;
+            mix-blend-mode: multiply;
+            pointer-events: none;
+            z-index: 30;
+            filter: url(#paper-fiber-filter);
+        }
+
+        /* 纯白蕾丝花边立体浮雕边框 */
+        .embossed-lace-frame {
+            position: absolute;
+            inset: 5px;
+            border: 1.5px solid rgba(210, 195, 170, 0.6);
+            border-radius: 2px 8px 8px 2px;
+            pointer-events: none;
+            z-index: 32;
+            filter: url(#embossed-lace-filter);
+            box-shadow:
+                inset 0 0 15px rgba(255, 255, 255, 0.8),
+                0 0 4px rgba(140, 120, 95, 0.15);
+        }
+
+        /* 字体类 */
+        .font-script-main { font-family: 'Great Vibes', 'Pinyon Script', cursive; }
+        .font-script-alt { font-family: 'Pinyon Script', cursive; }
+        .font-serif-title { font-family: 'Cinzel', 'Cormorant Garamond', serif; }
+        .font-serif-body { font-family: 'Cormorant Garamond', 'Noto Serif SC', serif; }
+
+        /* 可编辑文字高亮交互 */
+        [contenteditable="true"] {
+            outline: none;
+            border-radius: 4px;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            cursor: text;
+        }
+        [contenteditable="true"]:hover {
+            background-color: rgba(184, 151, 90, 0.08);
+            box-shadow: 0 0 0 1px rgba(184, 151, 90, 0.25);
+        }
+        [contenteditable="true"]:focus {
+            background-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 0 0 1.5px rgba(184, 151, 90, 0.55);
+        }
+
+        /* 图片底图混合模式 */
+        .uploaded-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+        }
+        .bright-multiply {
+            mix-blend-mode: multiply;
+            filter: contrast(1.02) brightness(0.98);
+        }
+        .cover-bg-blend {
+            opacity: 0.85;
+            filter: contrast(1.04) brightness(0.95);
+        }
+
+        /* 贴纸元素 */
+        .etching-sticker {
+            position: absolute;
+            cursor: grab;
+            z-index: 36;
+            touch-action: none;
+            transform-origin: center center;
+        }
+        .etching-sticker:active { cursor: grabbing; }
+        .etching-sticker.selected {
+            outline: 1.5px dashed rgba(184, 151, 90, 0.9);
+            outline-offset: 4px;
+            box-shadow: 0 0 12px rgba(184, 151, 90, 0.22);
+        }
+        .sticker-toolbar {
+            display: none;
+            position: absolute;
+            top: -34px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(44, 37, 32, 0.95);
+            border: 1px solid #b8975a;
+            border-radius: 999px;
+            padding: 3px 8px;
+            gap: 6px;
+            align-items: center;
+            z-index: 60;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            white-space: nowrap;
+        }
+        .etching-sticker.selected .sticker-toolbar { display: flex; }
+        .sticker-resize-handle {
+            display: none;
+            position: absolute;
+            right: -7px;
+            bottom: -7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #b8975a;
+            border: 1.5px solid #fff;
+            cursor: nwse-resize;
+            z-index: 61;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .etching-sticker.selected .sticker-resize-handle { display: block; }
+
+        /* 左右翻页热区 */
+        .edge-flip-zone {
+            position: absolute;
+            top: 8%;
+            bottom: 8%;
+            width: 18%;
+            z-index: 38;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .edge-flip-zone.left { left: 0; justify-content: flex-start; padding-left: 6px; }
+        .edge-flip-zone.right { right: 0; justify-content: flex-end; padding-right: 6px; }
+        .book-viewport:hover .edge-flip-zone { opacity: 0.75; }
+        .edge-flip-zone:hover { opacity: 1 !important; }
+
+        /* 顶部悬浮工具栏 */
+        .brass-bar {
+            background: linear-gradient(180deg, rgba(250, 246, 238, 0.95) 0%, rgba(235, 224, 204, 0.97) 100%);
+            border: 1px solid rgba(184, 151, 90, 0.35);
+            box-shadow: 0 10px 28px rgba(100, 85, 62, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        .brass-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #3c3228;
+            background: rgba(184, 151, 90, 0.1);
+            border: 1px solid rgba(184, 151, 90, 0.28);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .brass-btn:hover {
+            background: rgba(184, 151, 90, 0.22);
+            border-color: rgba(184, 151, 90, 0.6);
+            color: #1a1512;
+            transform: translateY(-1px);
+        }
+        .brass-btn:active { transform: translateY(0); }
+
+        /* 提示气泡 */
+        .toast-bubble {
+            position: fixed;
+            bottom: 68px;
+            left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            background: rgba(44, 37, 32, 0.95);
+            border: 1px solid #b8975a;
+            color: #f7f1e3;
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 120;
+            box-shadow: 0 6px 22px rgba(0,0,0,0.3);
+        }
+        .toast-bubble.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </head>
 <body>
 
-  <!-- 主贺卡容器 -->
-  <div id="card-frame">
-    <!-- 主渲染画布 -->
-    <canvas id="sceneCanvas"></canvas>
+    <!-- 隐藏的 SVG 滤镜与复古优雅蕾丝/蚀刻矢量库 -->
+    <svg width="0" height="0" style="position:absolute; pointer-events:none;">
+        <defs>
+            <!-- 纸面纤维滤镜 -->
+            <filter id="paper-fiber-filter" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="12" result="noise" />
+                <feDiffuseLighting in="noise" lighting-color="#ffffff" surfaceScale="1.4" result="light">
+                    <feDistantLight azimuth="45" elevation="60" />
+                </feDiffuseLighting>
+                <feColorMatrix type="saturate" values="0.2" />
+            </filter>
 
-    <!-- 水彩纸纹与暗角滤镜 -->
-    <div class="watercolor-paper-overlay"></div>
-    <div class="watercolor-vignette"></div>
+            <!-- 纯白蕾丝浮雕边框滤镜 (灵感来自用户提供的精致维多利亚蕾丝卡纸) -->
+            <filter id="embossed-lace-filter" x="-6%" y="-6%" width="112%" height="112%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="5" result="turb" />
+                <feDisplacementMap in="SourceGraphic" in2="turb" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
 
-    <!-- 顶部控制栏：页面指示 & 音乐开关 & 重播 -->
-    <div class="absolute top-3.5 left-3.5 right-3.5 z-30 flex items-center justify-between pointer-events-none">
-      <!-- 左侧页面切换/重播胶囊 -->
-      <div class="flex items-center gap-1.5 pointer-events-auto">
-        <button id="btn-replay" title="重新播放动画" class="btn-glass px-3 py-1.5 rounded-full text-xs flex items-center gap-1 shadow-md cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>重播</span>
-        </button>
+            <!-- 纯白蕾丝角花组件 (参考用户提供的高清明亮蕾丝卡纸) -->
+            <g id="victorian-lace-corner">
+                <path d="M 4 82 C 4 34, 16 12, 48 8 C 64 5, 80 4, 98 4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M 8 78 C 8 40, 20 18, 50 12 C 64 9, 78 8, 92 8" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 1.5"/>
+                <!-- 蕾丝镂空圆孔群 -->
+                <circle cx="22" cy="22" r="7" fill="none" stroke="currentColor" stroke-width="0.9"/>
+                <circle cx="22" cy="22" r="3" fill="none" stroke="currentColor" stroke-width="0.7"/>
+                <circle cx="38" cy="15" r="2" fill="currentColor"/>
+                <circle cx="15" cy="38" r="2" fill="currentColor"/>
+                <circle cx="30" cy="30" r="1.5" fill="currentColor"/>
+                <!-- 边缘精美扇贝蕾丝 -->
+                <path d="M 8 72 Q 13 69 11 64 Q 16 61 14 56 Q 19 53 17 48 Q 22 45 20 40" fill="none" stroke="currentColor" stroke-width="1"/>
+                <path d="M 72 8 Q 69 13 64 11 Q 61 16 56 14 Q 53 19 48 17 Q 45 22 40 20" fill="none" stroke="currentColor" stroke-width="1"/>
+            </g>
 
-        <div class="btn-glass px-2.5 py-1.5 rounded-full text-xs flex items-center gap-1.5 shadow-md">
-          <button id="dot-page1" class="w-2 h-2 rounded-full bg-amber-300 transition-all cursor-pointer" title="第一幕：圣诞树与仙女精灵"></button>
-          <button id="dot-page2" class="w-2 h-2 rounded-full bg-white/35 transition-all cursor-pointer" title="第二幕：姜饼人与圣诞老人"></button>
+            <!-- 顶部中央蕾丝徽章花饰 -->
+            <g id="victorian-lace-crest">
+                <path d="M -50 6 C -35 6, -24 1, -14 8 C -7 12, -3 3, 0 1 C 3 3, 7 12, 14 8 C 24 1, 35 6, 50 6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="0" cy="8" r="2" fill="currentColor"/>
+                <circle cx="-20" cy="7" r="1.2" fill="currentColor"/>
+                <circle cx="20" cy="7" r="1.2" fill="currentColor"/>
+            </g>
+
+            <!-- 经典蚀刻插画：小鹿 -->
+            <g id="etching-deer">
+                <path d="M 66 24 C 62 17, 57 15, 55 18 C 58 21, 62 24, 65 26" fill="none" stroke="currentColor" stroke-width="1"/>
+                <path d="M 72 22 C 74 15, 79 13, 81 16 C 78 20, 75 23, 72 25" fill="none" stroke="currentColor" stroke-width="1"/>
+                <path d="M 65 25 C 68 23, 73 24, 76 28 C 80 32, 84 34, 85 36 C 84 39, 79 40, 74 39 C 70 38, 67 35, 65 32 Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+                <circle cx="73" cy="30" r="1.3" fill="currentColor"/>
+                <path d="M 66 33 C 62 44, 56 54, 46 57 C 34 59, 24 58, 19 64 C 16 69, 17 76, 21 80" fill="none" stroke="currentColor" stroke-width="1.15"/>
+                <path d="M 72 39 C 69 50, 66 60, 62 68 C 54 74, 38 76, 26 75" fill="none" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M 56 71 L 58 92 L 56 105 L 59 105" fill="none" stroke="currentColor" stroke-width="1.05"/>
+                <path d="M 61 69 L 65 89 L 66 104 L 69 104" fill="none" stroke="currentColor" stroke-width="1"/>
+                <path d="M 27 75 L 25 92 L 22 105 L 25 105" fill="none" stroke="currentColor" stroke-width="1.05"/>
+                <path d="M 33 75 L 34 91 L 33 103 L 36 103" fill="none" stroke="currentColor" stroke-width="0.95"/>
+                <circle cx="34" cy="63" r="1.2" fill="none" stroke="currentColor" stroke-width="0.75"/>
+                <circle cx="42" cy="62" r="1.3" fill="none" stroke="currentColor" stroke-width="0.75"/>
+                <circle cx="49" cy="63" r="1.1" fill="none" stroke="currentColor" stroke-width="0.75"/>
+            </g>
+
+            <!-- 经典蚀刻插画：小天使 -->
+            <g id="etching-angel">
+                <path d="M 52 38 C 66 20, 86 12, 94 18 C 88 28, 76 36, 62 42" fill="none" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M 56 42 C 72 28, 90 24, 96 30 C 86 38, 72 44, 58 47" fill="none" stroke="currentColor" stroke-width="0.9"/>
+                <circle cx="46" cy="31" r="6.5" fill="none" stroke="currentColor" stroke-width="1.05"/>
+                <path d="M 44 38 C 40 48, 42 62, 54 78 C 62 84, 72 86, 78 82 C 74 72, 68 60, 55 44" fill="none" stroke="currentColor" stroke-width="1.05"/>
+                <line x1="12" y1="22" x2="29" y2="50" stroke="currentColor" stroke-width="0.95"/>
+                <polygon points="11,15 13,20 18,20 14,23 15,28 11,25 7,28 8,23 4,20 9,20" fill="none" stroke="currentColor" stroke-width="0.9"/>
+            </g>
+
+            <!-- 经典蚀刻插画：玫瑰 -->
+            <g id="etching-rose">
+                <path d="M 20 88 C 26 68, 34 52, 46 34" fill="none" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M 46 34 C 38 28, 38 16, 48 14 C 58 12, 64 22, 56 30 C 52 34, 48 35, 46 34 Z" fill="none" stroke="currentColor" stroke-width="1"/>
+                <path d="M 33 55 C 22 52, 16 44, 18 39 C 24 41, 30 47, 33 55 Z" fill="none" stroke="currentColor" stroke-width="0.9"/>
+            </g>
+
+            <!-- 经典蚀刻插画：新月 -->
+            <g id="etching-moon">
+                <path d="M 46 14 C 26 18, 16 38, 22 58 C 28 76, 48 84, 66 76 C 48 76, 36 62, 36 44 C 36 28, 42 18, 46 14 Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+                <polygon points="62,24 64,29 69,29 65,32 66,37 62,34 58,37 59,32 55,29 60,29" fill="none" stroke="currentColor" stroke-width="0.85"/>
+            </g>
+        </defs>
+    </svg>
+
+    <!-- 隐藏上传控件 -->
+    <input type="file" id="upload-cover-input" accept="image/*" class="hidden">
+    <input type="file" id="upload-page-bg-input" accept="image/*" class="hidden">
+    <input type="file" id="upload-frame-photo-input" accept="image/*" class="hidden">
+    <input type="file" id="upload-custom-sticker-input" accept="image/*" class="hidden">
+    <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden">
+
+    <!-- 主明亮书桌场景 -->
+    <div class="bright-desk-scene">
+        <div class="ambient-glow"></div>
+        <div class="desk-vignette"></div>
+
+        <!-- 顶部悬浮工具栏 -->
+        <header id="top-toolbar" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 brass-bar rounded-2xl px-3 py-2 flex items-center gap-1.5 max-w-[96vw] overflow-x-auto no-scrollbar">
+            <button onclick="triggerCoverUpload()" class="brass-btn" title="上传封面图片">
+                <i data-lucide="book-image" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+                <span>换封面底图</span>
+            </button>
+
+            <button onclick="triggerPageBgUpload()" class="brass-btn" title="上传内页背景图片">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+                <span>换内页底图</span>
+            </button>
+
+            <button onclick="toggleCurrentLace()" class="brass-btn" title="显示或隐藏纯白蕾丝花边边框">
+                <i data-lucide="frame" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+                <span>蕾丝边框</span>
+            </button>
+
+            <button onclick="toggleStickerDrawer()" class="brass-btn" title="添加蚀刻贴纸或上传自定义贴纸">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+                <span>贴纸库</span>
+            </button>
+
+            <button onclick="addNewPage()" class="brass-btn" title="新增一张优雅明亮的内页">
+                <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+                <span>新增内页</span>
+            </button>
+
+            <button onclick="manualSaveJournal()" class="brass-btn !border-[#b8975a]/70 !bg-[#b8975a]/20" title="立即保存所有更改到本地存储">
+                <i data-lucide="save" class="w-3.5 h-3.5 text-[#8c6b2e]"></i>
+                <span>保存手帐</span>
+            </button>
+
+            <button onclick="exportJournalBackup()" class="brass-btn" title="导出备份 (.json)">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+                <span>导出备份</span>
+            </button>
+
+            <button onclick="triggerImportBackup()" class="brass-btn" title="导入备份 (.json)">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+                <span>导入恢复</span>
+            </button>
+
+            <button onclick="toggleSound()" class="brass-btn" title="开启/静音翻页音效">
+                <i data-lucide="volume-2" id="sound-icon" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+            </button>
+
+            <button onclick="openResetModal()" class="brass-btn" title="重置手帐">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#b8975a]"></i>
+            </button>
+        </header>
+
+        <!-- 自动保存状态微标 -->
+        <div id="save-status-badge" class="fixed top-[54px] left-1/2 -translate-x-1/2 z-40 text-[11px] tracking-wider text-[#6c593b] bg-[#fcf9f2]/90 border border-[#b8975a]/30 px-3 py-0.5 rounded-full pointer-events-none transition-opacity duration-300 shadow-sm">
+            已自动同步保存
         </div>
-      </div>
 
-      <!-- 右侧：自定义祝福 & 音乐开关 -->
-      <div class="flex items-center gap-1.5 pointer-events-auto">
-        <button id="btn-edit-msg" title="自定义祝福语" class="btn-glass px-3 py-1.5 rounded-full text-xs flex items-center gap-1 shadow-md cursor-pointer">
-          <span>✎ 写祝福</span>
-        </button>
+        <!-- 贴纸抽屉面板 -->
+        <div id="sticker-drawer" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 brass-bar rounded-2xl p-3.5 w-[340px] max-w-[94vw]">
+            <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[#b8975a]/25">
+                <span class="text-xs tracking-wider text-[#4c3e30] flex items-center gap-1.5">
+                    <i data-lucide="wand-2" class="w-3.5 h-3.5 text-[#b8975a]"></i> 优雅贴纸与 DIY 自定义上传
+                </span>
+                <button onclick="toggleStickerDrawer()" class="text-[#b8975a] hover:text-black">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
 
-        <button id="btn-audio" title="开启/关闭圣诞音乐" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center shadow-md cursor-pointer">
-          <svg id="icon-sound-on" class="w-4 h-4 text-amber-200 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-          </svg>
-          <svg id="icon-sound-off" class="w-4 h-4 text-white/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-          </svg>
-        </button>
-      </div>
-    </div>
+            <button onclick="triggerCustomStickerUpload()" class="w-full mb-2.5 py-2 px-3 rounded-xl border border-dashed border-[#b8975a]/60 bg-[#b8975a]/10 hover:bg-[#b8975a]/20 text-[#3c3228] text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                <i data-lucide="image-up" class="w-4 h-4 text-[#b8975a]"></i>
+                <span>+ 上传自定义贴纸图片 (PNG/JPG)</span>
+            </button>
 
-    <!-- 第一幕：初始点亮圣诞树按钮 -->
-    <div id="ui-start-wrap" class="absolute bottom-7 inset-x-0 z-30 flex flex-col items-center justify-center px-4 transition-all duration-500">
-      <button id="btn-ignite" class="btn-magic px-6 py-3 rounded-full font-semibold text-sm sm:text-base tracking-wide flex items-center gap-2 cursor-pointer">
-        <span class="text-lg">✨</span>
-        <span>点击打开贺卡 · 点亮圣诞树</span>
-      </button>
-      <p class="mt-2 text-[11px] text-amber-100/75 tracking-widest drop-shadow">开启声音体验八音盒与星光音效</p>
-    </div>
-
-    <!-- 第一幕：演出完毕后进入第二页按钮 -->
-    <div id="ui-next-wrap" class="absolute bottom-7 inset-x-0 z-30 hidden flex-col items-center justify-center px-4 opacity-0 transition-all duration-700">
-      <button id="btn-next-page" class="btn-magic px-6 py-2.5 rounded-full font-semibold text-sm sm:text-base tracking-wide flex items-center gap-2 cursor-pointer">
-        <span>翻开第二页 · 接收圣诞惊喜</span>
-        <span>➔</span>
-      </button>
-    </div>
-
-    <!-- 第二幕：圣诞祝福语浮层（位于缎带下方与姜饼人上方之间的黄金区域） -->
-    <div id="ui-blessing-wrap" class="absolute inset-x-4 top-[39%] z-20 hidden flex-col items-center text-center pointer-events-none">
-      <div class="px-5 py-3.5 rounded-2xl bg-[#141d3c]/45 backdrop-blur-[5px] border border-amber-200/30 shadow-[0_8px_32px_rgba(0,0,0,0.3)] max-w-[90%]">
-        <h1 id="display-title" class="font-script text-3xl sm:text-4xl text-amber-200 drop-shadow-[0_2px_8px_rgba(255,215,110,0.65)] tracking-wide">
-          Merry Christmas
-        </h1>
-        <p id="display-subtitle" class="mt-1 text-xs sm:text-sm text-amber-50/95 font-medium tracking-wider leading-relaxed drop-shadow">
-          愿星光点亮冬夜，圣诞老人与精灵为你送来温暖与喜悦
-        </p>
-        <p id="display-sender" class="mt-1.5 text-[11px] text-pink-200/90 italic tracking-widest">
-          —— 挚友 敬祝 · 2026 圣诞快乐
-        </p>
-      </div>
-    </div>
-
-    <!-- 第二幕：底部返回第一页小按钮 -->
-    <div id="ui-prev-wrap" class="absolute bottom-3.5 right-3.5 z-30 hidden">
-      <button id="btn-prev-page" class="btn-glass px-3 py-1 rounded-full text-[11px] shadow cursor-pointer">
-        ↺ 返回圣诞树
-      </button>
-    </div>
-
-    <!-- 自定义祝福语弹窗（替代原生 prompt/alert） -->
-    <div id="modal-custom" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-      <div class="w-full max-w-xs rounded-2xl bg-[#1b264a] border border-amber-200/35 p-5 text-amber-50 shadow-2xl">
-        <h3 class="text-base font-bold text-amber-200 mb-3 flex items-center gap-1.5">
-          <span>🎄</span> 定制你的圣诞祝福卡
-        </h3>
-        <div class="space-y-3 text-xs">
-          <div>
-            <label class="block text-amber-100/80 mb-1">英文主标题</label>
-            <input id="input-title" type="text" maxlength="26" value="Merry Christmas"
-              class="w-full px-3 py-2 rounded-lg bg-slate-900/70 border border-amber-200/25 text-amber-100 focus:outline-none focus:border-amber-300" />
-          </div>
-          <div>
-            <label class="block text-amber-100/80 mb-1">暖心祝福语</label>
-            <textarea id="input-subtitle" rows="2" maxlength="60"
-              class="w-full px-3 py-2 rounded-lg bg-slate-900/70 border border-amber-200/25 text-amber-100 focus:outline-none focus:border-amber-300">愿星光点亮冬夜，圣诞老人与精灵为你送来温暖与喜悦</textarea>
-          </div>
-          <div>
-            <label class="block text-amber-100/80 mb-1">落款署名</label>
-            <input id="input-sender" type="text" maxlength="24" value="—— 挚友 敬祝 · 圣诞快乐"
-              class="w-full px-3 py-2 rounded-lg bg-slate-900/70 border border-amber-200/25 text-amber-100 focus:outline-none focus:border-amber-300" />
-          </div>
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="addVectorSticker('etching-deer')" class="flex flex-col items-center p-2 rounded-xl bg-white/60 hover:bg-white border border-[#b8975a]/20 transition">
+                    <svg viewBox="0 0 100 115" class="w-9 h-9 text-[#4c3e30]"><use href="#etching-deer"/></svg>
+                    <span class="text-[10px] mt-1 text-[#5c4a38]">小鹿</span>
+                </button>
+                <button onclick="addVectorSticker('etching-angel')" class="flex flex-col items-center p-2 rounded-xl bg-white/60 hover:bg-white border border-[#b8975a]/20 transition">
+                    <svg viewBox="0 0 105 95" class="w-9 h-9 text-[#4c3e30]"><use href="#etching-angel"/></svg>
+                    <span class="text-[10px] mt-1 text-[#5c4a38]">天使</span>
+                </button>
+                <button onclick="addVectorSticker('etching-rose')" class="flex flex-col items-center p-2 rounded-xl bg-white/60 hover:bg-white border border-[#b8975a]/20 transition">
+                    <svg viewBox="0 0 75 95" class="w-9 h-9 text-[#4c3e30]"><use href="#etching-rose"/></svg>
+                    <span class="text-[10px] mt-1 text-[#5c4a38]">玫瑰</span>
+                </button>
+                <button onclick="addVectorSticker('etching-moon')" class="flex flex-col items-center p-2 rounded-xl bg-white/60 hover:bg-white border border-[#b8975a]/20 transition">
+                    <svg viewBox="0 0 85 90" class="w-9 h-9 text-[#4c3e30]"><use href="#etching-moon"/></svg>
+                    <span class="text-[10px] mt-1 text-[#5c4a38]">新月</span>
+                </button>
+            </div>
         </div>
-        <div class="mt-4 flex justify-end gap-2">
-          <button id="btn-modal-cancel" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer">取消</button>
-          <button id="btn-modal-save" class="px-4 py-1.5 rounded-lg bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 text-xs cursor-pointer">保存祝福</button>
+
+        <!-- 9:16 竖版手帐 3D 舞台 -->
+        <main class="book-viewport" id="book-viewport">
+            <div class="book-binder-shell">
+                <div class="paper-thickness-edge"></div>
+                <div class="pages-3d-stack" id="pages-3d-stack"></div>
+
+                <!-- 左右翻页热区 -->
+                <div class="edge-flip-zone left" onclick="prevPage()" title="上一页">
+                    <div class="w-7 h-12 rounded-full bg-[#fcf9f2]/90 border border-[#b8975a]/40 flex items-center justify-center text-[#4c3e30] shadow-md">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="edge-flip-zone right" onclick="nextPage()" title="下一页">
+                    <div class="w-7 h-12 rounded-full bg-[#fcf9f2]/90 border border-[#b8975a]/40 flex items-center justify-center text-[#4c3e30] shadow-md">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部控制栏 -->
+        <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 brass-bar rounded-full px-4 py-1.5 flex items-center gap-4">
+            <button onclick="prevPage()" id="btn-prev" class="text-[#3c3228] hover:text-black disabled:opacity-30 transition flex items-center gap-1 text-xs cursor-pointer">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>上一页</span>
+            </button>
+
+            <div class="text-xs tracking-widest text-[#6c593b] font-serif-body min-w-[100px] text-center" id="page-indicator">
+                Cover · 1 / 4
+            </div>
+
+            <button onclick="nextPage()" id="btn-next" class="text-[#3c3228] hover:text-black disabled:opacity-30 transition flex items-center gap-1 text-xs cursor-pointer">
+                <span>下一页</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+        </footer>
+
+        <!-- 轻提示气泡 -->
+        <div id="toast-bubble" class="toast-bubble">已保存修改</div>
+
+        <!-- 重置确认模态框 -->
+        <div id="reset-modal" class="hidden fixed inset-0 z-[120] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="brass-bar rounded-2xl p-5 max-w-xs w-full text-center shadow-xl">
+                <h3 class="text-base font-semibold text-[#3c3228] mb-2">重置手帐本？</h3>
+                <p class="text-xs text-[#6c593b] mb-4 leading-relaxed">这将恢复为明亮优雅的维多利亚蕾丝卡纸初始模板。</p>
+                <div class="flex items-center justify-center gap-3">
+                    <button onclick="closeResetModal()" class="brass-btn !px-4">取消</button>
+                    <button onclick="confirmReset()" class="brass-btn !bg-[#b8975a]/30 !border-[#b8975a] !px-4">确认重置</button>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    /**
-     * ============================================================================
-     * 1. Web Audio API 纯代码圣诞八音盒与魔法音效引擎
-     *    无需任何外部音频文件，支持柔和八音盒旋律 + 点灯音阶 + 星芒竖琴 + 雪橇铃铛
-     * ============================================================================
-     */
-    class ChristmasAudioEngine {
-      constructor() {
-        this.ctx = null;
-        this.isMuted = false;
-        this.isPlayingBGM = false;
-        this.bgmTimer = null;
-        this.noteIndex = 0;
-
-        // 经典圣诞旋律：《We Wish You a Merry Christmas》八音盒音符序列 (频率Hz, 拍数)
-        this.melody = [
-          // We wish you a merry Christmas
-          { f: 261.63, d: 0.45 }, // C4
-          { f: 349.23, d: 0.45 }, // F4
-          { f: 349.23, d: 0.22 }, // F4
-          { f: 392.00, d: 0.22 }, // G4
-          { f: 349.23, d: 0.22 }, // F4
-          { f: 329.63, d: 0.22 }, // E4
-          { f: 293.66, d: 0.45 }, // D4
-          { f: 293.66, d: 0.45 }, // D4
-          // We wish you a merry Christmas
-          { f: 293.66, d: 0.45 }, // D4
-          { f: 392.00, d: 0.45 }, // G4
-          { f: 392.00, d: 0.22 }, // G4
-          { f: 440.00, d: 0.22 }, // A4
-          { f: 392.00, d: 0.22 }, // G4
-          { f: 349.23, d: 0.22 }, // F4
-          { f: 329.63, d: 0.45 }, // E4
-          { f: 261.63, d: 0.45 }, // C4
-          // We wish you a merry Christmas
-          { f: 261.63, d: 0.45 }, // C4
-          { f: 440.00, d: 0.45 }, // A4
-          { f: 440.00, d: 0.22 }, // A4
-          { f: 466.16, d: 0.22 }, // Bb4
-          { f: 440.00, d: 0.22 }, // A4
-          { f: 392.00, d: 0.22 }, // G4
-          { f: 349.23, d: 0.45 }, // F4
-          { f: 293.66, d: 0.45 }, // D4
-          // And a happy New Year!
-          { f: 261.63, d: 0.22 }, // C4
-          { f: 261.63, d: 0.22 }, // C4
-          { f: 293.66, d: 0.45 }, // D4
-          { f: 392.00, d: 0.45 }, // G4
-          { f: 329.63, d: 0.45 }, // E4
-          { f: 349.23, d: 0.95 }, // F4
-          { f: 0,      d: 0.45 }  // 休止
-        ];
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioCtx();
-        }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-
-      toggleMute() {
-        this.init();
-        this.isMuted = !this.isMuted;
-        if (this.isMuted) {
-          this.stopBGM();
-        } else if (!this.isPlayingBGM) {
-          this.startBGM();
-        }
-        return !this.isMuted;
-      }
-
-      // 播放单个八音盒清脆音符
-      playMusicBoxNote(freq, duration = 0.5, volume = 0.09) {
-        if (this.isMuted || !this.ctx || freq <= 0) return;
-        const now = this.ctx.currentTime;
-
-        const osc = this.ctx.createOscillator();
-        const overtone = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-
-        // 八音盒泛音（八度高音）
-        overtone.type = 'triangle';
-        overtone.frequency.setValueAtTime(freq * 2, now);
-
-        const overtoneGain = this.ctx.createGain();
-        overtoneGain.gain.setValueAtTime(0.18, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.8);
-
-        osc.connect(gain);
-        overtone.connect(overtoneGain);
-        overtoneGain.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        overtone.start(now);
-        osc.stop(now + duration * 1.9);
-        overtone.stop(now + duration * 1.9);
-      }
-
-      startBGM() {
-        this.init();
-        if (this.isMuted || this.isPlayingBGM) return;
-        this.isPlayingBGM = true;
-
-        const playNext = () => {
-          if (!this.isPlayingBGM || this.isMuted) return;
-          const note = this.melody[this.noteIndex];
-          if (note.f > 0) {
-            this.playMusicBoxNote(note.f, note.d, 0.075);
-            // 柔和低音伴奏
-            if (this.noteIndex % 4 === 0) {
-              this.playMusicBoxNote(note.f * 0.5, note.d * 1.6, 0.04);
+    <script>
+        // ==========================================
+        // 1. 翻页音效合成器
+        // ==========================================
+        class PaperAudioSynth {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
             }
-          }
-          this.noteIndex = (this.noteIndex + 1) % this.melody.length;
-          this.bgmTimer = setTimeout(playNext, note.d * 1000);
-        };
-        playNext();
-      }
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            playRustle() {
+                if (this.muted) return;
+                try {
+                    this.ensureContext();
+                    if (!this.ctx) return;
+                    const duration = 0.42;
+                    const sampleRate = this.ctx.sampleRate;
+                    const length = Math.floor(sampleRate * duration);
+                    const buffer = this.ctx.createBuffer(1, length, sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < length; i++) {
+                        const t = i / length;
+                        data[i] = (Math.random() * 2 - 1) * Math.sin(t * Math.PI) * Math.pow(1 - t, 0.7);
+                    }
+                    const source = this.ctx.createBufferSource();
+                    source.buffer = buffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1200, this.ctx.currentTime);
+                    filter.frequency.exponentialRampToValueAtTime(2400, this.ctx.currentTime + 0.15);
+                    filter.Q.value = 1.2;
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.01, this.ctx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.18, this.ctx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.002, this.ctx.currentTime + duration);
 
-      stopBGM() {
-        this.isPlayingBGM = false;
-        if (this.bgmTimer) {
-          clearTimeout(this.bgmTimer);
-          this.bgmTimer = null;
+                    source.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    source.start();
+                } catch (e) {}
+            }
         }
-      }
+        const paperAudio = new PaperAudioSynth();
 
-      // 音效1：点亮树灯的上升魔法风铃音
-      playBulbChime(progress) {
-        if (this.isMuted || !this.ctx) return;
-        // 五声音阶上升
-        const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];
-        const idx = Math.min(scale.length - 1, Math.floor(progress * scale.length));
-        this.playMusicBoxNote(scale[idx], 0.35, 0.065);
-      }
+        // ==========================================
+        // 2. 双保险持久化存储 (IndexedDB + localStorage) + 防抖自动保存
+        // ==========================================
+        const STORAGE_KEY = 'enchanted_bright_journal_v2';
+        const IDB_NAME = 'BrightJournalDB';
+        const IDB_STORE = 'journalStore';
 
-      // 音效2：顶端星星点亮的璀璨星光竖琴和弦
-      playStarBurst() {
-        if (this.isMuted || !this.ctx) return;
-        const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00];
-        chord.forEach((freq, i) => {
-          setTimeout(() => {
-            this.playMusicBoxNote(freq, 0.9, 0.08);
-          }, i * 55);
-        });
-      }
+        const StorageEngine = {
+            db: null,
+            async init() {
+                return new Promise((resolve) => {
+                    if (!window.indexedDB) { resolve(false); return; }
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+                    };
+                    req.onsuccess = (e) => { this.db = e.target.result; resolve(true); };
+                    req.onerror = () => resolve(false);
+                });
+            },
+            async save(data) {
+                const json = JSON.stringify(data);
+                if (this.db) {
+                    try {
+                        await new Promise((res, rej) => {
+                            const tx = this.db.transaction(IDB_STORE, 'readwrite');
+                            tx.objectStore(IDB_STORE).put(json, STORAGE_KEY);
+                            tx.oncomplete = () => res(true);
+                            tx.onerror = () => rej(tx.error);
+                        });
+                    } catch (e) {}
+                }
+                try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+            },
+            async load() {
+                if (this.db) {
+                    try {
+                        const res = await new Promise((res) => {
+                            const tx = this.db.transaction(IDB_STORE, 'readonly');
+                            const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+                            req.onsuccess = () => res(req.result);
+                            req.onerror = () => res(null);
+                        });
+                        if (res) return JSON.parse(res);
+                    } catch (e) {}
+                }
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) return JSON.parse(raw);
+                } catch (e) {}
+                return null;
+            },
+            async clear() {
+                if (this.db) {
+                    try {
+                        await new Promise((res) => {
+                            const tx = this.db.transaction(IDB_STORE, 'readwrite');
+                            tx.objectStore(IDB_STORE).delete(STORAGE_KEY);
+                            tx.oncomplete = () => res();
+                        });
+                    } catch (e) {}
+                }
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            }
+        };
 
-      // 音效3：仙女飞入 / 姜饼人俏皮跳出音效
-      playPopSparkle() {
-        if (this.isMuted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(980, now + 0.18);
+        const INITIAL_PAGES = [
+            {
+                id: 'page-cover',
+                type: 'cover',
+                showLace: true,
+                bgImage: null,
+                dateText: 'Le Lait & Dentelle · Anno 2026',
+                titleMain: 'Mon Carnet Élégant',
+                titleSub: 'Whispers of Lace & Pearls',
+                footerNote: '点击编辑文字 · 自由上传封面与蕾丝花边贴纸',
+                stickers: []
+            },
+            {
+                id: 'page-1',
+                type: 'frontispiece',
+                showLace: true,
+                bgImage: null,
+                dateText: 'July 28, 2026',
+                titleMain: 'Enchanted Reverie',
+                titleSub: 'Delicate Embossed Lace',
+                bodyText: 'Beneath the soft morning light and Victorian lace borders, every quiet thought becomes a timeless poem...',
+                stickers: []
+            },
+            {
+                id: 'page-2',
+                type: 'cameo-frame',
+                showLace: true,
+                bgImage: null,
+                frameImage: null,
+                dateText: 'Keepsake Plate',
+                titleMain: 'Cabinet of Memories',
+                titleSub: 'Precious Moments',
+                bodyText: 'Click the oval frame above to embed your own photograph into this luminous card.',
+                stickers: []
+            },
+            {
+                id: 'page-3',
+                type: 'notes',
+                showLace: true,
+                bgImage: null,
+                dateText: 'Daily Notes',
+                titleMain: 'Journal Intime',
+                titleSub: 'Soft Pastels & Ivory',
+                bodyText: 'Record your daily musings upon warm cream paper framed with intricate lace...',
+                stickers: []
+            }
+        ];
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        let pages = [];
+        let currentIndex = 0;
+        let selectedStickerId = null;
+        let saveTimer = null;
 
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.24);
-      }
+        async function loadState() {
+            await StorageEngine.init();
+            const saved = await StorageEngine.load();
+            if (Array.isArray(saved) && saved.length > 0) {
+                pages = saved;
+            } else {
+                pages = JSON.parse(JSON.stringify(INITIAL_PAGES));
+            }
+        }
 
-      // 音效4：驯鹿雪橇清脆铃铛声（模拟金属高频多频摇铃）
-      playSleighBells() {
-        if (this.isMuted || !this.ctx) return;
-        const ringOnce = (delay) => {
-          setTimeout(() => {
-            if (this.isMuted || !this.ctx) return;
-            const now = this.ctx.currentTime;
-            const bellFreqs = [2489, 3136, 3729, 4435];
-            bellFreqs.forEach((f) => {
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(f + (Math.random() - 0.5) * 40, now);
-              gain.gain.setValueAtTime(0.001, now);
-              gain.gain.exponentialRampToValueAtTime(0.025, now + 0.01);
-              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-              osc.connect(gain);
-              gain.connect(this.ctx.destination);
-              osc.start(now);
-              osc.stop(now + 0.24);
+        function triggerAutoSave() {
+            const badge = document.getElementById('save-status-badge');
+            if (badge) badge.textContent = '正在自动保存...';
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(async () => {
+                await StorageEngine.save(pages);
+                if (badge) {
+                    const now = new Date();
+                    const tStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+                    badge.textContent = `已自动保存 (${tStr})`;
+                }
+            }, 300);
+        }
+
+        function manualSaveJournal() {
+            clearTimeout(saveTimer);
+            StorageEngine.save(pages).then(() => {
+                const badge = document.getElementById('save-status-badge');
+                if (badge) badge.textContent = '已成功保存至本地';
+                showToast('手帐封面、贴纸与全部内页已安全保存！');
             });
-          }, delay);
-        };
-        // 经典 Jingle Bells 节奏铃铛点
-        [0, 180, 360, 620, 800, 980, 1250, 1450, 1650].forEach(ringOnce);
-      }
-    }
-
-    const audio = new ChristmasAudioEngine();
-
-    /**
-     * ============================================================================
-     * 2. 水彩插画级绘图工具库 & 场景状态管理
-     * ============================================================================
-     */
-    const canvas = document.getElementById('sceneCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let W = 0;
-    let H = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    // 全局场景状态
-    const state = {
-      page: 1,                  // 1 = 圣诞树与仙女, 2 = 姜饼人与圣诞老人
-      time: 0,
-      // 第一页状态
-      treeStarted: false,
-      lightProgress: 0,         // 0 -> 1 自下而上点亮进度
-      lastChimeStep: -1,
-      starLit: false,
-      starGlow: 0,              // 0 -> 1 星星光芒强度
-      fairiesProgress: 0,       // 0 -> 1 仙女飞入进度
-      page1Completed: false,
-
-      // 第二页状态
-      p2StartTime: 0,
-      gingerbreadProgress: 0,   // 0 -> 1 姜饼人冒出
-      ribbonProgress: 0,        // 0 -> 1 粉色蝴蝶结缎带挂到顶端
-      santaProgress: 0,         // 0 -> 1 圣诞老人驯鹿飞过
-      santaBellPlayed: false,
-      blessingShown: false
-    };
-
-    // 静态生成的数据集合（保证每帧一致且拥有丰富水彩层次）
-    let snowflakes = [];
-    let backgroundStars = [];
-    let treeLayers = [];
-    let treeBulbs = [];
-    let treeOrnaments = [];
-    let starSparkles = [];
-    let fairyTrailLeft = [];
-    let fairyTrailRight = [];
-
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      W = rect.width;
-      H = rect.height;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      initSceneAssets();
-    }
-
-    // 确定性伪随机数（确保每次重绘树枝形态稳定美观）
-    function seededRandom(seed) {
-      let s = seed % 2147483647;
-      if (s <= 0) s += 2147483646;
-      return function () {
-        s = (s * 16807) % 2147483647;
-        return (s - 1) / 2147483646;
-      };
-    }
-
-    /**
-     * 初始化所有水彩元素（树叶、灯串、彩球、雪花、星空）
-     */
-    function initSceneAssets() {
-      const rand = seededRandom(20261225);
-
-      // 1. 细腻雪花
-      snowflakes = Array.from({ length: 75 }, () => ({
-        x: rand() * W,
-        y: rand() * H,
-        r: 1.1 + rand() * 2.8,
-        speedY: 0.35 + rand() * 0.85,
-        speedX: (rand() - 0.5) * 0.35,
-        alpha: 0.35 + rand() * 0.6,
-        phase: rand() * Math.PI * 2
-      }));
-
-      // 2. 夜空微星
-      backgroundStars = Array.from({ length: 42 }, () => ({
-        x: rand() * W,
-        y: rand() * H * 0.58,
-        r: 0.6 + rand() * 1.4,
-        twinkleSpeed: 1.5 + rand() * 3,
-        phase: rand() * Math.PI * 2
-      }));
-
-      // 3. 圣诞树松枝层级（还原图一茂密饱满、自然下垂的松针水彩笔触）
-      treeLayers = [];
-      const treeTopY = H * 0.205;
-      const treeBottomY = H * 0.875;
-      const totalRows = 22;
-
-      for (let row = 0; row < totalRows; row++) {
-        const t = row / (totalRows - 1); // 0=顶, 1=底
-        const y = treeTopY + t * (treeBottomY - treeTopY);
-        const maxHalfW = (W * 0.045) + Math.pow(t, 0.88) * (W * 0.37);
-        const branchCount = Math.floor(5 + t * 13);
-
-        for (let b = 0; b < branchCount; b++) {
-          const bt = branchCount === 1 ? 0.5 : b / (branchCount - 1);
-          const normX = (bt - 0.5) * 2; // -1 .. 1
-          const bx = W * 0.5 + normX * maxHalfW * (0.85 + rand() * 0.22);
-          const by = y + Math.abs(normX) * (8 + t * 14) + (rand() - 0.5) * 8;
-          const len = (14 + t * 24) * (0.8 + rand() * 0.4);
-          const angle = Math.PI * 0.5 + normX * (0.55 + rand() * 0.25);
-
-          // 水彩松针深浅蓝绿层次
-          const palette = [
-            '#1d3b3a', '#264d49', '#2e5c55', '#173033', '#36695e', '#224446'
-          ];
-          const color = palette[Math.floor(rand() * palette.length)];
-          treeLayers.push({ x: bx, y: by, len, angle, color, t, depth: Math.abs(normX) });
         }
-      }
 
-      // 4. 螺旋缠绕圣诞树的暖黄灯串（自下而上排序以便逐盏点亮）
-      treeBulbs = [];
-      const garlandTurns = 5.4;
-      const bulbCount = 68;
-      for (let i = 0; i < bulbCount; i++) {
-        // i=0 在底部，i=bulbCount-1 在顶部
-        const progressFromBottom = i / (bulbCount - 1);
-        const tFromTop = 1 - progressFromBottom;
-        const y = treeTopY + 14 + tFromTop * (treeBottomY - treeTopY - 26);
-        const halfW = (W * 0.04) + Math.pow(tFromTop, 0.88) * (W * 0.345);
-        const angle = progressFromBottom * Math.PI * 2 * garlandTurns;
-        const x = W * 0.5 + Math.sin(angle) * halfW;
-        const yOffset = Math.cos(angle) * 6 * (0.4 + tFromTop * 0.6);
-        const isFront = Math.cos(angle) > -0.25;
+        // ==========================================
+        // 3. 页面内容与蕾丝边框渲染
+        // ==========================================
+        function renderLaceBorders(showLace = true) {
+            if (showLace === false) return '';
+            return `
+                <div class="absolute inset-0 pointer-events-none z-20 p-3 flex flex-col justify-between text-[#b8975a]/70">
+                    <div class="relative w-full h-20 flex justify-between items-start">
+                        <svg viewBox="0 0 100 90" class="w-16 h-16"><use href="#victorian-lace-corner"/></svg>
+                        <svg viewBox="-50 0 100 20" class="w-20 h-5 mt-1"><use href="#victorian-lace-crest"/></svg>
+                        <svg viewBox="0 0 100 90" class="w-16 h-16 -scale-x-100"><use href="#victorian-lace-corner"/></svg>
+                    </div>
+                    <div class="flex-1 mx-2 border-x border-[#b8975a]/25 relative">
+                        <div class="absolute inset-y-0 left-1 right-1 border-x border-dashed border-[#b8975a]/15"></div>
+                    </div>
+                    <div class="relative w-full h-20 flex justify-between items-end">
+                        <svg viewBox="0 0 100 90" class="w-16 h-16 -scale-y-100"><use href="#victorian-lace-corner"/></svg>
+                        <svg viewBox="-50 0 100 20" class="w-20 h-5 mb-1 -scale-y-100"><use href="#victorian-lace-crest"/></svg>
+                        <svg viewBox="0 0 100 90" class="w-16 h-16 scale-[-1]"><use href="#victorian-lace-corner"/></svg>
+                    </div>
+                </div>
+            `;
+        }
 
-        treeBulbs.push({
-          x,
-          y: y + yOffset,
-          progress: progressFromBottom,
-          isFront,
-          radius: 2.6 + rand() * 1.2,
-          phase: rand() * Math.PI * 2
+        function renderSheetBack(page, index) {
+            return `
+                <div class="bright-parchment bright-parchment-back flex flex-col justify-between p-8">
+                    <div class="paper-grain opacity-30"></div>
+                    <div class="embossed-lace-frame !border-[#d9cca8]/40"></div>
+                    <div class="my-auto text-center opacity-15 pointer-events-none">
+                        <p class="font-script-main text-2xl text-[#8c6b2e] -scale-x-100">Souvenir · Dentelle</p>
+                    </div>
+                    <div class="text-left text-[10px] tracking-widest text-[#8c6b2e]/60 font-serif-body">
+                        Verso · ${index + 1}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSheetFront(page, index) {
+            if (page.type === 'cover') {
+                return `
+                    <div class="bright-parchment bright-cover-paper flex flex-col items-center justify-between px-7 py-10 text-center">
+                        ${page.bgImage ? `<img src="${page.bgImage}" alt="封面背景" class="uploaded-bg-img cover-bg-blend">` : ''}
+                        <div class="paper-grain opacity-20"></div>
+                        <div class="embossed-lace-frame !border-[#b8975a]/30"></div>
+                        ${renderLaceBorders(page.showLace)}
+
+                        <div class="relative z-30 mt-6">
+                            <p contenteditable="true" data-field="dateText" class="text-[11px] tracking-[0.25em] uppercase text-[#8c6b2e] px-2 py-0.5">
+                                ${escapeHtml(page.dateText)}
+                            </p>
+                        </div>
+
+                        <div class="relative z-30 my-auto flex flex-col items-center w-full">
+                            <h1 contenteditable="true" data-field="titleMain" class="font-script-main text-[38px] sm:text-[42px] leading-[1.08] text-[#2c2520] drop-shadow-sm px-2">
+                                ${escapeHtml(page.titleMain)}
+                            </h1>
+                            <div class="w-28 h-[1px] bg-gradient-to-r from-transparent via-[#b8975a]/60 to-transparent my-2.5"></div>
+                            <p contenteditable="true" data-field="titleSub" class="font-script-alt text-[26px] text-[#6c593b] px-2">
+                                ${escapeHtml(page.titleSub)}
+                            </p>
+                        </div>
+
+                        <div class="relative z-30 mb-5 flex flex-col items-center gap-1.5">
+                            <span contenteditable="true" data-field="footerNote" class="text-[10px] tracking-widest text-[#8c6b2e]/80 px-2">
+                                ${escapeHtml(page.footerNote || '')}
+                            </span>
+                            <button onclick="nextPage(); event.stopPropagation();" class="mt-1 px-4 py-1 rounded-full border border-[#b8975a]/40 bg-white/80 text-[11px] text-[#3c3228] hover:bg-white transition flex items-center gap-1 cursor-pointer shadow-sm">
+                                <span>翻开手帐</span>
+                                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (page.type === 'frontispiece') {
+                return `
+                    <div class="bright-parchment flex flex-col justify-between px-6 py-9 text-[#2c2520]">
+                        ${page.bgImage ? `<img src="${page.bgImage}" alt="内页底图" class="uploaded-bg-img bright-multiply">` : ''}
+                        <div class="paper-grain"></div>
+                        <div class="embossed-lace-frame"></div>
+                        ${renderLaceBorders(page.showLace)}
+
+                        <svg viewBox="0 0 105 95" class="w-24 h-24 text-[#5c4a38] absolute top-11 right-5 z-20 pointer-events-none opacity-90">
+                            <use href="#etching-angel"/>
+                        </svg>
+
+                        <div class="relative z-30 mt-14 text-center flex flex-col items-center">
+                            <p contenteditable="true" data-field="dateText" class="font-serif-body italic text-[13px] text-[#6c593b] mb-1.5 px-2">
+                                ${escapeHtml(page.dateText)}
+                            </p>
+                            <h2 contenteditable="true" data-field="titleMain" class="font-script-main text-[35px] leading-[1.04] text-[#2c2520] px-2">
+                                ${escapeHtml(page.titleMain)}
+                            </h2>
+                            <p contenteditable="true" data-field="titleSub" class="font-script-alt text-[24px] text-[#5c4a38] mt-1.5 px-2">
+                                ${escapeHtml(page.titleSub)}
+                            </p>
+                            <p contenteditable="true" data-field="bodyText" class="font-serif-body italic text-[12px] leading-relaxed text-[#4c3e30] mt-3 max-w-[78%] px-2">
+                                ${escapeHtml(page.bodyText)}
+                            </p>
+                        </div>
+
+                        <div class="relative z-20 mb-4 h-32 w-full pointer-events-none">
+                            <svg viewBox="0 0 100 115" class="w-28 h-28 text-[#4c3e30] absolute bottom-1 left-2"><use href="#etching-deer"/></svg>
+                            <svg viewBox="0 0 75 95" class="w-20 h-20 text-[#4c3e30] absolute bottom-2 right-3"><use href="#etching-rose"/></svg>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (page.type === 'cameo-frame') {
+                return `
+                    <div class="bright-parchment flex flex-col justify-between px-7 py-9 text-[#2c2520]">
+                        ${page.bgImage ? `<img src="${page.bgImage}" alt="内页底图" class="uploaded-bg-img bright-multiply">` : ''}
+                        <div class="paper-grain"></div>
+                        <div class="embossed-lace-frame"></div>
+                        ${renderLaceBorders(page.showLace)}
+
+                        <div class="relative z-30 mt-8 text-center">
+                            <span contenteditable="true" data-field="dateText" class="text-[11px] tracking-[0.18em] text-[#6c593b] px-2">
+                                ${escapeHtml(page.dateText)}
+                            </span>
+                            <h2 contenteditable="true" data-field="titleMain" class="font-script-main text-[32px] leading-tight text-[#2c2520] px-2">
+                                ${escapeHtml(page.titleMain)}
+                            </h2>
+                        </div>
+
+                        <div class="relative z-30 my-2 flex flex-col items-center">
+                            <div onclick="triggerFramePhotoUpload(); event.stopPropagation();" title="点击上传照片嵌入相框" class="group relative w-44 h-52 rounded-[50%] border-2 border-[#b8975a]/75 p-1.5 bg-white/70 shadow-sm cursor-pointer overflow-hidden flex items-center justify-center">
+                                <div class="w-full h-full rounded-[50%] border border-dashed border-[#b8975a]/50 overflow-hidden relative flex flex-col items-center justify-center bg-[#f7f2e6]">
+                                    ${page.frameImage
+                                        ? `<img src="${page.frameImage}" alt="相框照片" class="w-full h-full object-cover">`
+                                        : `<svg viewBox="0 0 75 95" class="w-16 h-16 text-[#8c6b2e]/65 mb-1"><use href="#etching-rose"/></svg>
+                                           <span class="text-[11px] font-serif-body text-[#6c593b] px-3 text-center">点击上传相框照片</span>`
+                                    }
+                                    <div class="absolute inset-0 bg-black/40 text-white opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-xs">
+                                        替换照片
+                                    </div>
+                                </div>
+                            </div>
+                            <p contenteditable="true" data-field="titleSub" class="font-script-alt text-[22px] text-[#4c3e30] mt-2 px-2">
+                                ${escapeHtml(page.titleSub)}
+                            </p>
+                            <p contenteditable="true" data-field="bodyText" class="font-serif-body italic text-[12px] text-[#5c4a38] text-center max-w-[82%] mt-1 px-2">
+                                ${escapeHtml(page.bodyText)}
+                            </p>
+                        </div>
+
+                        <div class="relative z-20 mb-4 flex justify-center pointer-events-none opacity-80">
+                            <svg viewBox="0 0 75 95" class="w-12 h-12 text-[#5c4a38]"><use href="#etching-rose"/></svg>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bright-parchment flex flex-col justify-between px-7 py-10 text-[#2c2520]">
+                    ${page.bgImage ? `<img src="${page.bgImage}" alt="内页底图" class="uploaded-bg-img bright-multiply">` : ''}
+                    <div class="paper-grain"></div>
+                    <div class="embossed-lace-frame"></div>
+                    ${renderLaceBorders(page.showLace)}
+
+                    <div class="relative z-30 mt-8 text-center">
+                        <span contenteditable="true" data-field="dateText" class="text-[11px] uppercase tracking-[0.2em] text-[#6c593b] px-2">
+                            ${escapeHtml(page.dateText)}
+                        </span>
+                        <h2 contenteditable="true" data-field="titleMain" class="font-script-main text-[34px] text-[#2c2520] mt-1 px-2">
+                            ${escapeHtml(page.titleMain)}
+                        </h2>
+                        <p contenteditable="true" data-field="titleSub" class="font-serif-body italic text-[13px] text-[#5c4a38] px-2">
+                            ${escapeHtml(page.titleSub)}
+                        </p>
+                    </div>
+
+                    <div class="relative z-30 my-auto px-3 py-3">
+                        <div class="border-y border-[#b8975a]/30 py-3 px-2.5 bg-white/50 rounded"
+                             style="background-image: repeating-linear-gradient(transparent, transparent 26px, rgba(184, 151, 90, 0.15) 27px);">
+                            <p contenteditable="true" data-field="bodyText" class="font-serif-body text-[14px] leading-[27px] text-[#2c2520] text-left min-h-[160px] whitespace-pre-wrap">
+                                ${escapeHtml(page.bodyText)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="relative z-20 mb-5 flex items-center justify-between px-4 pointer-events-none opacity-80">
+                        <svg viewBox="0 0 85 90" class="w-14 h-14 text-[#5c4a38]"><use href="#etching-moon"/></svg>
+                        <svg viewBox="0 0 75 95" class="w-14 h-14 text-[#5c4a38]"><use href="#etching-rose"/></svg>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStickers(page) {
+            if (!page.stickers || page.stickers.length === 0) return '';
+            return page.stickers.map(st => {
+                const isSel = st.id === selectedStickerId;
+                const rot = st.rotation || 0;
+                const flipX = st.flipX ? -1 : 1;
+                const blend = st.blendMultiply ? 'mix-blend-multiply' : '';
+
+                const graphic = st.imageUrl
+                    ? `<img src="${st.imageUrl}" alt="贴纸" class="w-full h-full object-contain pointer-events-none ${blend}">`
+                    : `<svg viewBox="0 0 105 115" class="w-full h-full pointer-events-none ${blend}"><use href="#${st.symbol}"/></svg>`;
+
+                return `
+                    <div class="etching-sticker ${isSel ? 'selected' : ''} text-[#4c3e30]"
+                         data-sticker-id="${st.id}"
+                         style="left:${st.x}%; top:${st.y}%; width:${st.size}px; height:${st.size}px; transform:translate(-50%,-50%) rotate(${rot}deg) scaleX(${flipX});">
+                        <div class="sticker-toolbar" style="transform: translateX(-50%) scaleX(${flipX});">
+                            <button onclick="resizeSticker('${st.id}', 16); event.stopPropagation();" class="text-white hover:text-[#b8975a]" title="放大"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                            <button onclick="resizeSticker('${st.id}', -16); event.stopPropagation();" class="text-white hover:text-[#b8975a]" title="缩小"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                            <button onclick="rotateSticker('${st.id}', 15); event.stopPropagation();" class="text-white hover:text-[#b8975a]" title="旋转"><i data-lucide="rotate-cw" class="w-3 h-3"></i></button>
+                            <button onclick="flipSticker('${st.id}'); event.stopPropagation();" class="text-white hover:text-[#b8975a]" title="镜像"><i data-lucide="flip-horizontal-2" class="w-3 h-3"></i></button>
+                            <button onclick="deleteSticker('${st.id}'); event.stopPropagation();" class="text-[#fca5a5] hover:text-white" title="删除"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                        </div>
+                        ${graphic}
+                        <div class="sticker-resize-handle" data-resize-id="${st.id}" title="拖动缩放"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 4. 3D 翻页核心逻辑
+        // ==========================================
+        function renderBook() {
+            const stack = document.getElementById('pages-3d-stack');
+            const total = pages.length;
+
+            stack.innerHTML = pages.map((page, idx) => {
+                const isTurned = idx < currentIndex;
+                const angle = isTurned ? -180 : 0;
+                const zIndex = isTurned ? (idx + 1) : (total - idx + 20);
+
+                return `
+                    <div class="sheet-3d" data-sheet-index="${idx}" style="transform: rotateY(${angle}deg); z-index: ${zIndex};">
+                        <div class="sheet-face front">
+                            ${renderSheetFront(page, idx)}
+                            ${renderStickers(page)}
+                            <div class="flip-shadow-overlay"></div>
+                            <div class="dynamic-curl-shade"></div>
+                        </div>
+                        <div class="sheet-face back">
+                            ${renderSheetBack(page, idx)}
+                            <div class="flip-shadow-overlay"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            bindEvents();
+            updateFooterUI();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateFooterUI() {
+            const total = pages.length;
+            const indicator = document.getElementById('page-indicator');
+            const label = currentIndex === 0 ? 'Cover' : `Page ${currentIndex}`;
+            indicator.textContent = `${label} · ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('btn-prev').disabled = currentIndex <= 0;
+            document.getElementById('btn-next').disabled = currentIndex >= total - 1;
+        }
+
+        let isAnimating = false;
+
+        function animateFlipTo(targetIndex) {
+            if (targetIndex < 0 || targetIndex >= pages.length || targetIndex === currentIndex) return;
+            if (isAnimating) return;
+
+            selectedStickerId = null;
+            isAnimating = true;
+            paperAudio.playRustle();
+
+            const sheets = document.querySelectorAll('.sheet-3d');
+            const total = pages.length;
+            const movingForward = targetIndex > currentIndex;
+            const movingSheetIdx = movingForward ? currentIndex : targetIndex;
+            const movingSheet = sheets[movingSheetIdx];
+
+            sheets.forEach((sh, idx) => {
+                if (idx === movingSheetIdx) {
+                    sh.style.zIndex = total + 100;
+                    sh.classList.add('is-flipping');
+                } else if (idx < targetIndex) {
+                    sh.style.zIndex = idx + 1;
+                } else {
+                    sh.style.zIndex = total - idx + 20;
+                }
+            });
+
+            currentIndex = targetIndex;
+            updateFooterUI();
+
+            requestAnimationFrame(() => {
+                if (movingSheet) {
+                    movingSheet.classList.remove('dragging');
+                    movingSheet.style.transform = movingForward ? 'rotateY(-180deg)' : 'rotateY(0deg)';
+                }
+            });
+
+            setTimeout(() => {
+                if (movingSheet) movingSheet.classList.remove('is-flipping');
+                sheets.forEach((sh, idx) => {
+                    sh.style.zIndex = idx < currentIndex ? (idx + 1) : (total - idx + 20);
+                });
+                isAnimating = false;
+            }, 1080);
+        }
+
+        function nextPage() {
+            if (currentIndex < pages.length - 1) animateFlipTo(currentIndex + 1);
+            else showToast('已经是最后一页了，点击“新增内页”继续添加');
+        }
+
+        function prevPage() {
+            if (currentIndex > 0) animateFlipTo(currentIndex - 1);
+            else showToast('当前已是手帐封面');
+        }
+
+        // 触摸/鼠标拖拽翻页交互
+        const viewportEl = document.getElementById('book-viewport');
+        let dragState = { active: false, startX: 0, startY: 0, direction: null, sheetEl: null, currentAngle: 0 };
+
+        viewportEl.addEventListener('pointerdown', (e) => {
+            if (isAnimating) return;
+            if (e.target.closest('[contenteditable="true"]') || e.target.closest('.etching-sticker') || e.target.closest('button')) return;
+            dragState.active = true;
+            dragState.startX = e.clientX;
+            dragState.startY = e.clientY;
+            dragState.direction = null;
+            dragState.sheetEl = null;
         });
-      }
 
-      // 5. 红、金、银白圆球挂饰（1:1 还原图一挂球分布与水彩反光）
-      treeOrnaments = [];
-      const ornamentColors = [
-        { base: '#b83b3b', light: '#f49a9a', dark: '#6b1919' }, // 复古水彩红
-        { base: '#d99b43', light: '#ffe6a8', dark: '#8c5819' }, // 暖香槟金
-        { base: '#cfd9e6', light: '#ffffff', dark: '#7c8ba1' }  // 珍珠银白
-      ];
-      for (let i = 0; i < 24; i++) {
-        const t = 0.14 + (i / 24) * 0.8;
-        const y = treeTopY + t * (treeBottomY - treeTopY - 12);
-        const halfW = Math.pow(t, 0.88) * (W * 0.31);
-        const side = (i % 2 === 0 ? 1 : -1) * (0.28 + rand() * 0.65);
-        const x = W * 0.5 + side * halfW;
-        const col = ornamentColors[i % ornamentColors.length];
-        treeOrnaments.push({
-          x,
-          y,
-          r: 4.5 + t * 3.2,
-          col,
-          swingPhase: rand() * Math.PI * 2
+        window.addEventListener('pointermove', (e) => {
+            if (!dragState.active) return;
+            const dx = e.clientX - dragState.startX;
+            const dy = e.clientY - dragState.startY;
+
+            if (!dragState.direction) {
+                if (Math.abs(dx) < 12) return;
+                if (Math.abs(dy) > Math.abs(dx) * 1.2) { dragState.active = false; return; }
+
+                const sheets = document.querySelectorAll('.sheet-3d');
+                const total = pages.length;
+
+                if (dx < 0 && currentIndex < total - 1) {
+                    dragState.direction = 'next';
+                    dragState.sheetEl = sheets[currentIndex];
+                } else if (dx > 0 && currentIndex > 0) {
+                    dragState.direction = 'prev';
+                    dragState.sheetEl = sheets[currentIndex - 1];
+                } else {
+                    dragState.active = false;
+                    return;
+                }
+
+                if (dragState.sheetEl) {
+                    dragState.sheetEl.classList.add('dragging', 'is-flipping');
+                    dragState.sheetEl.style.zIndex = total + 100;
+                }
+            }
+
+            if (dragState.sheetEl) {
+                const bookW = viewportEl.getBoundingClientRect().width || 340;
+                const progress = Math.max(0, Math.min(1, Math.abs(dx) / (bookW * 0.85)));
+                dragState.currentAngle = dragState.direction === 'next' ? -180 * progress : -180 + (180 * progress);
+                dragState.sheetEl.style.transform = `rotateY(${dragState.currentAngle}deg)`;
+            }
         });
-      }
 
-      // 6. 顶端星星周围闪烁星芒粒子
-      starSparkles = Array.from({ length: 28 }, () => {
-        const ang = rand() * Math.PI * 2;
-        const dist = 16 + rand() * (W * 0.25);
-        return {
-          x: W * 0.5 + Math.cos(ang) * dist,
-          y: H * 0.135 + Math.sin(ang) * dist * 0.78,
-          size: 1.5 + rand() * 4.5,
-          isCross: rand() > 0.65,
-          phase: rand() * Math.PI * 2
-        };
-      });
-    }
+        window.addEventListener('pointerup', (e) => {
+            if (!dragState.active) return;
+            const wasDrag = Boolean(dragState.sheetEl);
+            const sheet = dragState.sheetEl;
+            const dir = dragState.direction;
+            const angle = dragState.currentAngle;
 
-    /**
-     * ============================================================================
-     * 3. 通用水彩背景与元素绘制函数
-     * ============================================================================
-     */
+            dragState.active = false;
+            dragState.sheetEl = null;
+            dragState.direction = null;
 
-    // 绘制深蓝紫水彩渐变压染夜空 + 远处覆雪松林剪影 + 雪地
-    function drawWatercolorNightScene(isPage2 = false) {
-      // 夜空水彩多层渐变
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-      skyGrad.addColorStop(0, '#131d3b');
-      skyGrad.addColorStop(0.38, '#1e2c59');
-      skyGrad.addColorStop(0.68, '#3b3768');
-      skyGrad.addColorStop(0.84, isPage2 ? '#6d587c' : '#4a4373');
-      skyGrad.addColorStop(1, '#dce3f2');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, W, H);
+            if (!wasDrag || !sheet) {
+                if (!e.target.closest('.etching-sticker') && selectedStickerId) {
+                    selectedStickerId = null;
+                    renderBook();
+                }
+                return;
+            }
 
-      // 水彩云雾晕染斑块（营造手绘湿画法水痕）
-      const drawCloudWash = (cx, cy, rx, ry, color) => {
-        ctx.save();
-        const grad = ctx.createRadialGradient(cx, cy, rx * 0.1, cx, cy, rx);
-        grad.addColorStop(0, color);
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.translate(cx, cy);
-        ctx.scale(1, ry / rx);
-        ctx.beginPath();
-        ctx.arc(0, 0, rx, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      };
+            sheet.classList.remove('dragging');
+            const total = pages.length;
+            const sheets = document.querySelectorAll('.sheet-3d');
 
-      drawCloudWash(W * 0.22, H * 0.55, W * 0.42, H * 0.16, 'rgba(116, 78, 128, 0.24)');
-      drawCloudWash(W * 0.82, H * 0.52, W * 0.38, H * 0.18, 'rgba(110, 74, 126, 0.22)');
+            if (dir === 'next' && angle < -50) {
+                paperAudio.playRustle();
+                currentIndex++;
+                updateFooterUI();
+                sheet.style.transform = 'rotateY(-180deg)';
+            } else if (dir === 'prev' && angle > -130) {
+                paperAudio.playRustle();
+                currentIndex--;
+                updateFooterUI();
+                sheet.style.transform = 'rotateY(0deg)';
+            } else {
+                sheet.style.transform = dir === 'next' ? 'rotateY(0deg)' : 'rotateY(-180deg)';
+            }
 
-      // 第二页地平线处暖黄色微光晨曦（1:1 还原图二）
-      if (isPage2) {
-        drawCloudWash(W * 0.5, H * 0.77, W * 0.36, H * 0.14, 'rgba(255, 214, 138, 0.42)');
-      }
-
-      // 夜空微星闪烁
-      backgroundStars.forEach((s) => {
-        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * s.twinkleSpeed + s.phase));
-        ctx.fillStyle = `rgba(255, 250, 232, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 远处左右两侧覆雪小松树剪影
-      drawDistantPineCluster(W * 0.05, H * 0.78, 0.85, isPage2);
-      drawDistantPineCluster(W * 0.94, H * 0.79, 0.8, isPage2);
-      drawDistantPineCluster(W * 0.16, H * 0.80, 0.55, isPage2);
-      drawDistantPineCluster(W * 0.84, H * 0.81, 0.52, isPage2);
-
-      // 底部起伏水彩雪地
-      const groundY = isPage2 ? H * 0.78 : H * 0.83;
-      const snowGrad = ctx.createLinearGradient(0, groundY - 15, 0, H);
-      snowGrad.addColorStop(0, '#c8d4eb');
-      snowGrad.addColorStop(0.45, '#e7edf8');
-      snowGrad.addColorStop(1, '#cfd9ec');
-
-      ctx.fillStyle = snowGrad;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.quadraticCurveTo(W * 0.28, groundY - 14, W * 0.52, groundY + 4);
-      ctx.quadraticCurveTo(W * 0.78, groundY + 16, W, groundY - 6);
-      ctx.lineTo(W, H);
-      ctx.lineTo(0, H);
-      ctx.closePath();
-      ctx.fill();
-
-      // 水彩雪地蓝紫色阴影笔触
-      ctx.fillStyle = 'rgba(138, 156, 196, 0.32)';
-      ctx.beginPath();
-      ctx.ellipse(W * 0.25, H * 0.93, W * 0.22, H * 0.025, -0.05, 0, Math.PI * 2);
-      ctx.ellipse(W * 0.74, H * 0.94, W * 0.24, H * 0.028, 0.04, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function drawDistantPineCluster(x, baseY, scale, withSnow) {
-      ctx.save();
-      ctx.translate(x, baseY);
-      ctx.scale(scale, scale);
-      const tiers = 5;
-      for (let i = 0; i < tiers; i++) {
-        const y = -i * 18;
-        const w = 34 - i * 5;
-        ctx.fillStyle = withSnow ? '#2c3d52' : '#1b2640';
-        ctx.beginPath();
-        ctx.moveTo(0, y - 24);
-        ctx.lineTo(-w, y + 6);
-        ctx.lineTo(w, y + 6);
-        ctx.closePath();
-        ctx.fill();
-
-        if (withSnow) {
-          ctx.fillStyle = 'rgba(232, 240, 255, 0.75)';
-          ctx.beginPath();
-          ctx.moveTo(0, y - 24);
-          ctx.lineTo(-w * 0.55, y - 7);
-          ctx.lineTo(w * 0.55, y - 7);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-
-    // 绘制飘落细腻雪花
-    function updateAndDrawSnow() {
-      snowflakes.forEach((s) => {
-        s.y += s.speedY;
-        s.x += s.speedX + Math.sin(state.time * 1.2 + s.phase) * 0.22;
-        if (s.y > H + 5) {
-          s.y = -5;
-          s.x = Math.random() * W;
-        }
-        if (s.x > W + 5) s.x = -5;
-        if (s.x < -5) s.x = W + 5;
-
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    /**
-     * ============================================================================
-     * 4. 第一幕绘制：水彩圣诞树 + 螺旋灯串 + 八角金星 + 芭蕾仙女精灵
-     * ============================================================================
-     */
-    function drawPage1() {
-      drawWatercolorNightScene(false);
-
-      const cx = W * 0.5;
-      const treeBottomY = H * 0.875;
-      const starY = H * 0.138;
-
-      // 雪地上被圣诞树暖光映照的金色光斑（随灯亮起逐渐显现）
-      if (state.lightProgress > 0.05) {
-        const glowAlpha = Math.min(0.65, state.lightProgress * 0.7);
-        const snowGlow = ctx.createRadialGradient(cx, treeBottomY + 12, 10, cx, treeBottomY + 12, W * 0.36);
-        snowGlow.addColorStop(0, `rgba(255, 224, 130, ${glowAlpha})`);
-        snowGlow.addColorStop(0.55, `rgba(255, 200, 105, ${glowAlpha * 0.45})`);
-        snowGlow.addColorStop(1, 'rgba(255, 200, 105, 0)');
-        ctx.fillStyle = snowGlow;
-        ctx.beginPath();
-        ctx.ellipse(cx, treeBottomY + 14, W * 0.38, H * 0.048, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 1. 棕色水彩粗壮树干与树根
-      ctx.save();
-      const trunkGrad = ctx.createLinearGradient(cx - 20, treeBottomY - 15, cx + 22, treeBottomY + 25);
-      trunkGrad.addColorStop(0, '#4a2c1d');
-      trunkGrad.addColorStop(0.5, '#361e12');
-      trunkGrad.addColorStop(1, '#26140b');
-      ctx.fillStyle = trunkGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx - 14, treeBottomY - 18);
-      ctx.lineTo(cx + 14, treeBottomY - 18);
-      ctx.quadraticCurveTo(cx + 18, treeBottomY + 14, cx + 38, treeBottomY + 24);
-      ctx.lineTo(cx - 42, treeBottomY + 24);
-      ctx.quadraticCurveTo(cx - 18, treeBottomY + 14, cx - 14, treeBottomY - 18);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // 2. 茂密水彩松针层
-      treeLayers.forEach((branch) => {
-        ctx.save();
-        ctx.translate(branch.x, branch.y);
-        ctx.rotate(branch.angle);
-
-        // 主枝条羽状松针笔触
-        ctx.strokeStyle = branch.color;
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(branch.len, 0);
-        ctx.stroke();
-
-        // 细密松针侧枝
-        const needles = 7;
-        for (let n = 1; n <= needles; n++) {
-          const nt = n / needles;
-          const nx = branch.len * nt;
-          const nLen = (1 - nt * 0.45) * 9.5;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(nx, 0);
-          ctx.lineTo(nx + nLen * 0.65, -nLen * 0.75);
-          ctx.moveTo(nx, 0);
-          ctx.lineTo(nx + nLen * 0.65, nLen * 0.75);
-          ctx.stroke();
-        }
-        ctx.restore();
-      });
-
-      // 3. 螺旋缠绕灯串连线（暗金色细线）
-      ctx.save();
-      ctx.strokeStyle = state.lightProgress > 0 ? 'rgba(248, 214, 128, 0.52)' : 'rgba(90, 96, 112, 0.38)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      treeBulbs.forEach((b, idx) => {
-        if (idx === 0) ctx.moveTo(b.x, b.y);
-        else ctx.lineTo(b.x, b.y);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-      // 4. 挂在树枝上的红/金/银水彩圆球挂饰
-      treeOrnaments.forEach((orn) => {
-        const swing = Math.sin(state.time * 1.6 + orn.swingPhase) * 0.05;
-        ctx.save();
-        ctx.translate(orn.x, orn.y);
-        ctx.rotate(swing);
-
-        // 挂绳
-        ctx.strokeStyle = 'rgba(220, 210, 190, 0.55)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(0, -orn.r - 4);
-        ctx.lineTo(0, -orn.r);
-        ctx.stroke();
-
-        // 水彩立体圆球
-        const ballGrad = ctx.createRadialGradient(-orn.r * 0.3, -orn.r * 0.3, orn.r * 0.1, 0, 0, orn.r);
-        ballGrad.addColorStop(0, orn.col.light);
-        ballGrad.addColorStop(0.55, orn.col.base);
-        ballGrad.addColorStop(1, orn.col.dark);
-        ctx.fillStyle = ballGrad;
-        ctx.beginPath();
-        ctx.arc(0, 0, orn.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 灯光亮起时的环境暖反光
-        if (state.lightProgress > 0.2) {
-          ctx.fillStyle = `rgba(255, 236, 170, ${0.28 * state.lightProgress})`;
-          ctx.beginPath();
-          ctx.arc(-orn.r * 0.25, -orn.r * 0.25, orn.r * 0.45, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      });
-
-      // 5. 螺旋灯串灯泡（初始暗淡，点击后从底部逐步亮到顶部）
-      treeBulbs.forEach((b) => {
-        const isLit = state.treeStarted && b.progress <= state.lightProgress;
-        if (!isLit) {
-          // 熄灭状态：暗灰玻璃小灯泡
-          ctx.fillStyle = 'rgba(135, 142, 158, 0.45)';
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.radius * 0.78, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // 点亮状态：温暖金黄光芒 + 呼吸微闪
-          const twinkle = 0.85 + 0.15 * Math.sin(state.time * 4.5 + b.phase);
-          const glowR = b.radius * 5.2 * twinkle;
-
-          const halo = ctx.createRadialGradient(b.x, b.y, 0.5, b.x, b.y, glowR);
-          halo.addColorStop(0, 'rgba(255, 252, 224, 0.95)');
-          halo.addColorStop(0.32, 'rgba(255, 216, 107, 0.65)');
-          halo.addColorStop(1, 'rgba(255, 190, 60, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, glowR, 0, Math.PI * 2);
-          ctx.fill();
-
-          // 灯泡亮白核心
-          ctx.fillStyle = '#fffdf2';
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.radius * 0.85, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-
-      // 6. 树顶八角金星（初始暗淡，灯亮到顶后瞬间璀璨绽放）
-      drawTreeTopStar(cx, starY);
-
-      // 7. 左右两侧飞入的芭蕾仙女小精灵（1:1 还原图一姿态与透明虹彩翅膀）
-      if (state.fairiesProgress > 0) {
-        drawFairies(state.fairiesProgress);
-      }
-
-      updateAndDrawSnow();
-    }
-
-    // 绘制树顶八角金星及璀璨星芒
-    function drawTreeTopStar(cx, cy) {
-      ctx.save();
-      ctx.translate(cx, cy);
-
-      if (!state.starLit) {
-        // 熄灭状态：暗淡的古铜金八角星
-        drawEightPointStarPath(0, 0, 22, 8, 14, 6);
-        ctx.fillStyle = 'rgba(130, 122, 108, 0.55)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(180, 170, 150, 0.35)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
-        return;
-      }
-
-      // 点亮状态：多层光晕 + 十字星芒 + 周围星光粒子
-      const g = state.starGlow;
-      const pulse = 0.92 + 0.08 * Math.sin(state.time * 3.8);
-
-      // 巨大柔和金光背景光晕
-      const bigGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 88 * g * pulse);
-      bigGlow.addColorStop(0, 'rgba(255, 253, 225, 0.95)');
-      bigGlow.addColorStop(0.28, 'rgba(255, 226, 120, 0.65)');
-      bigGlow.addColorStop(0.65, 'rgba(255, 200, 90, 0.2)');
-      bigGlow.addColorStop(1, 'rgba(255, 200, 90, 0)');
-      ctx.fillStyle = bigGlow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 88 * g * pulse, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 十字极细光芒射线（还原图一星光十字）
-      ctx.strokeStyle = `rgba(255, 250, 220, ${0.75 * g})`;
-      ctx.lineWidth = 1.2;
-      const rayLen = 74 * g * pulse;
-      ctx.beginPath();
-      ctx.moveTo(-rayLen, 0);
-      ctx.lineTo(rayLen, 0);
-      ctx.moveTo(0, -rayLen * 1.25);
-      ctx.lineTo(0, rayLen * 0.85);
-      ctx.stroke();
-
-      // 八角金星本体
-      const scale = 0.7 + 0.35 * Math.min(1, g);
-      ctx.scale(scale, scale);
-      drawEightPointStarPath(0, 0, 27, 8.5, 17, 6.5);
-      const starGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
-      starGrad.addColorStop(0, '#ffffff');
-      starGrad.addColorStop(0.45, '#fff099');
-      starGrad.addColorStop(1, '#f3c14b');
-      ctx.fillStyle = starGrad;
-      ctx.fill();
-      ctx.restore();
-
-      // 星星周围漂浮的闪闪星光粒子（还原图一左上与右上的四角星芒）
-      if (state.starLit) {
-        starSparkles.forEach((sp) => {
-          const twinkle = Math.max(0, Math.sin(state.time * 3.2 + sp.phase));
-          const alpha = twinkle * state.starGlow;
-          if (alpha <= 0.05) return;
-
-          ctx.save();
-          ctx.translate(sp.x, sp.y);
-          ctx.fillStyle = `rgba(255, 252, 235, ${alpha})`;
-          if (sp.isCross) {
-            const r = sp.size * 2.4;
-            ctx.beginPath();
-            ctx.moveTo(0, -r);
-            ctx.quadraticCurveTo(0, 0, r, 0);
-            ctx.quadraticCurveTo(0, 0, 0, r);
-            ctx.quadraticCurveTo(0, 0, -r, 0);
-            ctx.quadraticCurveTo(0, 0, 0, -r);
-            ctx.fill();
-          } else {
-            ctx.beginPath();
-            ctx.arc(0, 0, sp.size * 0.55, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
+            setTimeout(() => {
+                sheet.classList.remove('is-flipping');
+                sheets.forEach((sh, idx) => {
+                    sh.style.zIndex = idx < currentIndex ? (idx + 1) : (total - idx + 20);
+                });
+            }, 950);
         });
-      }
-    }
 
-    function drawEightPointStarPath(cx, cy, outerLong, innerR, outerDiag, innerDiag) {
-      ctx.beginPath();
-      const points = 16;
-      for (let i = 0; i < points; i++) {
-        const angle = (i * Math.PI) / 8 - Math.PI / 2;
-        let r;
-        if (i % 4 === 0) r = outerLong;
-        else if (i % 2 === 0) r = outerDiag;
-        else r = innerR;
-        const x = cx + Math.cos(angle) * r;
-        const y = cy + Math.sin(angle) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-    }
-
-    // 绘制左右两侧芭蕾仙女小精灵（白色芭蕾纱裙 + 丸子头 + 透明虹彩翅膀 + 星尘拖尾）
-    function drawFairies(progress) {
-      const ease = 1 - Math.pow(1 - progress, 3);
-
-      // 左侧仙女（向右上优雅飞入，停留在树左侧中部）
-      const leftTargetX = W * 0.20;
-      const leftTargetY = H * 0.43 + Math.sin(state.time * 2.4) * 5;
-      const leftX = -30 + (leftTargetX + 30) * ease;
-      const leftY = H * 0.54 + (leftTargetY - H * 0.54) * ease;
-
-      // 右侧仙女（向左上优雅飞入，停留在树右侧中部）
-      const rightTargetX = W * 0.81;
-      const rightTargetY = H * 0.46 + Math.cos(state.time * 2.4) * 5;
-      const rightX = W + 30 + (rightTargetX - (W + 30)) * ease;
-      const rightY = H * 0.58 + (rightTargetY - H * 0.58) * ease;
-
-      // 记录星尘拖尾
-      if (progress < 0.98 && Math.random() > 0.35) {
-        fairyTrailLeft.push({ x: leftX - 10, y: leftY + 8, alpha: 0.9, r: 1.8 });
-        fairyTrailRight.push({ x: rightX + 10, y: rightY + 8, alpha: 0.9, r: 1.8 });
-      }
-
-      // 绘制星尘拖尾
-      [fairyTrailLeft, fairyTrailRight].forEach((trail) => {
-        for (let i = trail.length - 1; i >= 0; i--) {
-          const p = trail[i];
-          p.alpha -= 0.018;
-          p.y += 0.25;
-          if (p.alpha <= 0) {
-            trail.splice(i, 1);
-            continue;
-          }
-          ctx.fillStyle = `rgba(255, 245, 210, ${p.alpha})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-
-      drawSingleBalletFairy(leftX, leftY, 1);
-      drawSingleBalletFairy(rightX, rightY, -1);
-    }
-
-    function drawSingleBalletFairy(x, y, dir) {
-      // dir = 1 面向右（左侧精灵），dir = -1 面向左（右侧精灵）
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(dir, 1);
-
-      const wingFlap = Math.sin(state.time * 11) * 0.22;
-
-      // 精灵周身柔和魔法微光
-      const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
-      aura.addColorStop(0, 'rgba(255, 248, 225, 0.45)');
-      aura.addColorStop(1, 'rgba(255, 248, 225, 0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(0, 0, 34, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 1. 透明虹彩翅膀（双层薄纱水彩渐变）
-      ctx.save();
-      ctx.translate(-3, -6);
-      ctx.rotate(-0.25 + wingFlap);
-      const wingGrad = ctx.createLinearGradient(-22, -22, 4, 6);
-      wingGrad.addColorStop(0, 'rgba(215, 242, 255, 0.78)');
-      wingGrad.addColorStop(0.55, 'rgba(246, 214, 242, 0.65)');
-      wingGrad.addColorStop(1, 'rgba(255, 255, 255, 0.85)');
-      ctx.fillStyle = wingGrad;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 0.8;
-
-      // 上翅
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-16, -24, -30, -18, -22, -3);
-      ctx.bezierCurveTo(-15, 4, -4, 3, 0, 0);
-      ctx.fill();
-      ctx.stroke();
-
-      // 下翅
-      ctx.beginPath();
-      ctx.moveTo(0, 2);
-      ctx.bezierCurveTo(-18, 2, -22, 12, -11, 13);
-      ctx.bezierCurveTo(-5, 13, -1, 6, 0, 2);
-      ctx.fill();
-      ctx.restore();
-
-      // 2. 修长舞姿双腿（芭蕾绷脚）
-      ctx.strokeStyle = '#f5cbb8';
-      ctx.lineWidth = 2.4;
-      ctx.lineCap = 'round';
-      // 前伸腿
-      ctx.beginPath();
-      ctx.moveTo(-2, 6);
-      ctx.quadraticCurveTo(-10, 14, -22, 19);
-      ctx.stroke();
-      // 后扬腿
-      ctx.beginPath();
-      ctx.moveTo(-4, 5);
-      ctx.quadraticCurveTo(-14, 10, -24, 12);
-      ctx.stroke();
-
-      // 3. 白色芭蕾舞蓬蓬纱裙（Tutu）
-      ctx.fillStyle = 'rgba(255, 250, 252, 0.94)';
-      ctx.beginPath();
-      ctx.moveTo(-3, 2);
-      ctx.quadraticCurveTo(9, 2, 11, 7);
-      ctx.quadraticCurveTo(3, 12, -6, 11);
-      ctx.quadraticCurveTo(-13, 10, -11, 5);
-      ctx.closePath();
-      ctx.fill();
-
-      // 纱裙褶皱阴影
-      ctx.strokeStyle = 'rgba(218, 198, 218, 0.55)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(-2, 3);
-      ctx.lineTo(3, 9);
-      ctx.moveTo(-4, 4);
-      ctx.lineTo(-4, 10);
-      ctx.stroke();
-
-      // 4. 上身与向前伸展的优雅手臂
-      ctx.strokeStyle = '#f5cbb8';
-      ctx.lineWidth = 2.3;
-      ctx.beginPath();
-      ctx.moveTo(1, -5);
-      ctx.quadraticCurveTo(10, -9, 18, -13);
-      ctx.stroke();
-
-      // 白色抹胸舞衣
-      ctx.fillStyle = '#fff9fb';
-      ctx.beginPath();
-      ctx.ellipse(0, -2, 3.2, 5, 0.25, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 5. 头部与棕色芭蕾丸子头
-      ctx.fillStyle = '#f5cbb8';
-      ctx.beginPath();
-      ctx.arc(3, -10, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 棕色头发与丸子头
-      ctx.fillStyle = '#5c3322';
-      ctx.beginPath();
-      ctx.arc(1.8, -10.6, 3.9, Math.PI * 0.65, Math.PI * 1.9);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(-1.8, -13.5, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    /**
-     * ============================================================================
-     * 5. 第二幕绘制：姜饼小人冒出 + 挂起粉色蝴蝶结缎带 + 圣诞老人驯鹿雪橇飞过
-     * ============================================================================
-     */
-    function drawPage2() {
-      drawWatercolorNightScene(true);
-
-      // 1. 顶部粉色三蝴蝶结水彩丝绸缎带（随 ribbonProgress 从下方被举起并悬挂至顶端）
-      if (state.ribbonProgress > 0) {
-        drawTopPinkRibbonGarland(state.ribbonProgress);
-      }
-
-      // 2. 圣诞老人驾驶驯鹿雪橇从右向左飞过夜空（1:1 还原图二姿态与礼物堆）
-      if (state.santaProgress > 0) {
-        drawSantaAndReindeer(state.santaProgress);
-      }
-
-      // 3. 两只可爱水彩姜饼小人从下方雪地里冒出，双手举着粉色飘带两端（1:1 还原图二）
-      drawGingerbreadDuo(state.gingerbreadProgress, state.ribbonProgress);
-
-      updateAndDrawSnow();
-    }
-
-    // 绘制画面最顶端的三蝴蝶结水彩粉色丝绸缎带
-    function drawTopPinkRibbonGarland(progress) {
-      const ease = 1 - Math.pow(1 - progress, 3);
-      // 从下方雪地高度向上抛起并悬挂到画面最顶端 (y ≈ H * 0.105)
-      const startY = H * 0.65;
-      const targetY = H * 0.105;
-      const baseY = startY + (targetY - startY) * ease;
-      const sway = Math.sin(state.time * 2.2) * 3 * ease;
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, progress * 1.4);
-
-      // 丝绸缎带主波浪带（水彩渐变粉）
-      const ribbonGrad = ctx.createLinearGradient(0, baseY - 25, 0, baseY + 30);
-      ribbonGrad.addColorStop(0, '#f7a8be');
-      ribbonGrad.addColorStop(0.5, '#e87d9b');
-      ribbonGrad.addColorStop(1, '#c95b7b');
-
-      ctx.strokeStyle = ribbonGrad;
-      ctx.lineWidth = Math.max(12, W * 0.036);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-10, baseY - 26);
-      ctx.quadraticCurveTo(W * 0.13, baseY - 8 + sway, W * 0.31, baseY + 6 + sway);
-      ctx.quadraticCurveTo(W * 0.50, baseY + 18 - sway, W * 0.68, baseY + 6 + sway);
-      ctx.quadraticCurveTo(W * 0.86, baseY - 6 + sway, W + 10, baseY - 24);
-      ctx.stroke();
-
-      // 缎带高光边缘
-      ctx.strokeStyle = 'rgba(255, 224, 234, 0.55)';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-10, baseY - 30);
-      ctx.quadraticCurveTo(W * 0.13, baseY - 12 + sway, W * 0.31, baseY + 2 + sway);
-      ctx.quadraticCurveTo(W * 0.50, baseY + 14 - sway, W * 0.68, baseY + 2 + sway);
-      ctx.quadraticCurveTo(W * 0.86, baseY - 10 + sway, W + 10, baseY - 28);
-      ctx.stroke();
-
-      // 三个立体水彩粉色大蝴蝶结（左、中、右）
-      const bowScale = Math.max(0.75, W / 420);
-      drawWatercolorPinkBow(W * 0.13, baseY - 10 + sway, bowScale, -0.08);
-      drawWatercolorPinkBow(W * 0.50, baseY + 12 - sway, bowScale * 1.05, 0);
-      drawWatercolorPinkBow(W * 0.86, baseY - 8 + sway, bowScale, 0.08);
-
-      ctx.restore();
-    }
-
-    // 绘制精致水彩粉色蝴蝶结（用于顶端缎带和姜饼人领结）
-    function drawWatercolorPinkBow(x, y, scale = 1, rot = 0) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.scale(scale, scale);
-
-      // 下垂两条燕尾飘带
-      const tailGrad = ctx.createLinearGradient(0, 0, 0, 38);
-      tailGrad.addColorStop(0, '#d96484');
-      tailGrad.addColorStop(1, '#f49cb4');
-      ctx.fillStyle = tailGrad;
-
-      // 左飘带
-      ctx.beginPath();
-      ctx.moveTo(-4, 4);
-      ctx.lineTo(-22, 34);
-      ctx.lineTo(-12, 30);
-      ctx.lineTo(-6, 38);
-      ctx.lineTo(2, 6);
-      ctx.closePath();
-      ctx.fill();
-
-      // 右飘带
-      ctx.beginPath();
-      ctx.moveTo(4, 4);
-      ctx.lineTo(22, 34);
-      ctx.lineTo(12, 30);
-      ctx.lineTo(6, 38);
-      ctx.lineTo(-2, 6);
-      ctx.closePath();
-      ctx.fill();
-
-      // 左右蝴蝶结翼瓣
-      const wingGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
-      wingGrad.addColorStop(0, '#d65d7e');
-      wingGrad.addColorStop(0.55, '#f295ae');
-      wingGrad.addColorStop(1, '#f9bfd0');
-      ctx.fillStyle = wingGrad;
-
-      // 左翼
-      ctx.beginPath();
-      ctx.moveTo(-3, 0);
-      ctx.bezierCurveTo(-24, -24, -36, -10, -32, 4);
-      ctx.bezierCurveTo(-28, 16, -12, 12, -3, 3);
-      ctx.closePath();
-      ctx.fill();
-
-      // 右翼
-      ctx.beginPath();
-      ctx.moveTo(3, 0);
-      ctx.bezierCurveTo(24, -24, 36, -10, 32, 4);
-      ctx.bezierCurveTo(28, 16, 12, 12, 3, 3);
-      ctx.closePath();
-      ctx.fill();
-
-      // 翼瓣内部水彩褶皱阴影
-      ctx.strokeStyle = 'rgba(175, 62, 94, 0.45)';
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(-7, 0);
-      ctx.quadraticCurveTo(-18, -4, -24, -2);
-      ctx.moveTo(7, 0);
-      ctx.quadraticCurveTo(18, -4, 24, -2);
-      ctx.stroke();
-
-      // 中央结扣
-      ctx.fillStyle = '#e67392';
-      ctx.beginPath();
-      ctx.roundRect(-6.5, -6.5, 13, 13, 4);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255, 224, 234, 0.5)';
-      ctx.beginPath();
-      ctx.arc(-1.5, -2, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    // 绘制两只姜饼小人从下方冒出 + 手持粉色飘带两端（1:1 还原图二）
-    function drawGingerbreadDuo(popProgress, ribbonProgress) {
-      if (popProgress <= 0) return;
-
-      // 弹性冒出缓动
-      const c1 = 1.70158;
-      const c3 = c1 + 1;
-      const t = Math.min(1, popProgress);
-      const bounceEase = 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-
-      const baseY = H * 0.775;
-      const startY = H + 120;
-      const currentY = startY + (baseY - startY) * bounceEase;
-      const scale = Math.min(W / 410, H / 590) * 0.96;
-
-      const leftGingerX = W * 0.325;
-      const rightGingerX = W * 0.675;
-
-      // 姜饼人手里抓着的左右粉色飘带（向左右两侧画面边缘飘出，还原图二）
-      if (popProgress > 0.45) {
-        const wave = Math.sin(state.time * 2.8) * 6;
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, (popProgress - 0.45) * 2);
-
-        const sashGrad = ctx.createLinearGradient(0, currentY - 120, 0, currentY);
-        sashGrad.addColorStop(0, '#f59eb6');
-        sashGrad.addColorStop(1, '#e27494');
-        ctx.strokeStyle = sashGrad;
-        ctx.lineWidth = Math.max(13, W * 0.038);
-        ctx.lineCap = 'round';
-
-        // 左侧飘带（从左姜饼人右手向左上方飘出画面）
-        const leftHandX = leftGingerX - 54 * scale;
-        const leftHandY = currentY - 38 * scale;
-        ctx.beginPath();
-        ctx.moveTo(leftHandX, leftHandY);
-        ctx.bezierCurveTo(
-          leftHandX - 38 * scale, leftHandY - 35 * scale + wave,
-          W * 0.08, leftHandY - 82 * scale - wave,
-          -15, leftHandY - 115 * scale
-        );
-        ctx.stroke();
-
-        // 右侧飘带（从右姜饼人左手向右上方飘出画面）
-        const rightHandX = rightGingerX + 54 * scale;
-        const rightHandY = currentY - 38 * scale;
-        ctx.beginPath();
-        ctx.moveTo(rightHandX, rightHandY);
-        ctx.bezierCurveTo(
-          rightHandX + 38 * scale, rightHandY - 35 * scale - wave,
-          W * 0.92, rightHandY - 82 * scale + wave,
-          W + 15, rightHandY - 115 * scale
-        );
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // 绘制左右两只姜饼小人
-      drawSingleGingerbread(leftGingerX, currentY, scale, -0.02 + Math.sin(state.time * 2.5) * 0.015);
-      drawSingleGingerbread(rightGingerX, currentY, scale, 0.02 - Math.sin(state.time * 2.5) * 0.015);
-    }
-
-    function drawSingleGingerbread(x, y, scale, tilt) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(tilt);
-      ctx.scale(scale, scale);
-
-      // 雪地脚下柔和投影
-      ctx.fillStyle = 'rgba(110, 128, 168, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(-26, 76, 20, 6, 0, 0, Math.PI * 2);
-      ctx.ellipse(26, 76, 20, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 水彩烘焙姜饼渐变质感
-      const cookieGrad = ctx.createRadialGradient(-8, -20, 10, 0, 10, 95);
-      cookieGrad.addColorStop(0, '#c7793e');
-      cookieGrad.addColorStop(0.65, '#a85d28');
-      cookieGrad.addColorStop(1, '#7c3f16');
-
-      ctx.fillStyle = cookieGrad;
-      ctx.strokeStyle = '#68320f';
-      ctx.lineWidth = 2.2;
-
-      // 姜饼人整体圆润剪影路径
-      ctx.beginPath();
-      // 头部
-      ctx.arc(0, -58, 30, Math.PI * 0.72, Math.PI * 0.28, false);
-      // 右臂（高举）
-      ctx.quadraticCurveTo(28, -34, 48, -46);
-      ctx.arc(54, -36, 13, -Math.PI * 0.65, Math.PI * 0.42, false);
-      ctx.quadraticCurveTo(36, -16, 30, -8);
-      // 右腿
-      ctx.lineTo(42, 62);
-      ctx.arc(27, 66, 15, 0, Math.PI * 0.92, false);
-      ctx.lineTo(0, 26);
-      // 左腿
-      ctx.lineTo(-12, 66);
-      ctx.arc(-27, 66, 15, Math.PI * 0.08, Math.PI, false);
-      ctx.lineTo(-30, -8);
-      // 左臂（高举）
-      ctx.quadraticCurveTo(-36, -16, -54, -24);
-      ctx.arc(-54, -36, 13, Math.PI * 0.58, -Math.PI * 0.35, false);
-      ctx.quadraticCurveTo(-28, -34, -22, -36);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // 白色糖霜波浪花边（手腕与脚踝处）
-      ctx.strokeStyle = '#fff9f2';
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      const drawIcingWave = (x1, y1, x2, y2) => {
-        ctx.beginPath();
-        const steps = 4;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const px = x1 + (x2 - x1) * t;
-          const py = y1 + (y2 - y1) * t;
-          const nx = -(y2 - y1) * 0.16;
-          const ny = (x2 - x1) * 0.16;
-          const offset = i % 2 === 0 ? 1 : -1;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.quadraticCurveTo(px + nx * offset, py + ny * offset, px, py);
-        }
-        ctx.stroke();
-      };
-
-      drawIcingWave(-50, -45, -39, -23); // 左手腕糖霜
-      drawIcingWave(50, -45, 39, -23);   // 右手腕糖霜
-      drawIcingWave(-40, 56, -14, 58);   // 左脚踝糖霜
-      drawIcingWave(14, 58, 40, 56);     // 右脚踝糖霜
-
-      // 白色糖霜圆眼睛
-      ctx.fillStyle = '#fffaf4';
-      ctx.beginPath();
-      ctx.arc(-11, -63, 4.2, 0, Math.PI * 2);
-      ctx.arc(11, -63, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 红色微笑糖霜嘴巴
-      ctx.strokeStyle = '#d94848';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.arc(0, -54, 11, 0.18 * Math.PI, 0.82 * Math.PI);
-      ctx.stroke();
-
-      // 胸前两颗白色糖霜纽扣
-      ctx.fillStyle = '#fffaf4';
-      ctx.beginPath();
-      ctx.arc(0, -10, 4.5, 0, Math.PI * 2);
-      ctx.arc(0, 7, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 脖子上的水彩粉色蝴蝶结领结
-      drawWatercolorPinkBow(0, -27, 0.68, 0);
-
-      ctx.restore();
-    }
-
-    // 绘制圣诞老人驾驶两只梅花驯鹿拉着满载礼物的红金雪橇（从右向左跑过）
-    function drawSantaAndReindeer(progress) {
-      // 从画面右侧进入，滑过夜空中上部，最终停留在画面中上部优雅悬浮微动（还原图二构图）
-      const ease = 1 - Math.pow(1 - Math.min(1, progress), 3);
-      const startX = W + 240;
-      const targetX = W * 0.52;
-      const groupX = startX + (targetX - startX) * ease;
-      const baseY = H * 0.30 + Math.sin(state.time * 3.2) * 4;
-      const scale = Math.min(W / 420, H / 600) * 0.92;
-
-      ctx.save();
-      ctx.translate(groupX, baseY);
-      ctx.scale(scale, scale);
-
-      // 雪橇后方扬起的魔法雪花星尘尾迹（还原图二雪橇尾部白色雪沫）
-      const sprayGrad = ctx.createRadialGradient(135, 22, 5, 155, 22, 65);
-      sprayGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-      sprayGrad.addColorStop(0.5, 'rgba(225, 238, 255, 0.45)');
-      sprayGrad.addColorStop(1, 'rgba(225, 238, 255, 0)');
-      ctx.fillStyle = sprayGrad;
-      ctx.beginPath();
-      ctx.ellipse(152, 22, 58, 16, -0.08, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 1. 金色缰绳连线（连接圣诞老人与两只驯鹿）
-      ctx.strokeStyle = '#f2b866';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(45, -2);
-      ctx.lineTo(-42, -16);
-      ctx.lineTo(-132, -18);
-      ctx.moveTo(45, 2);
-      ctx.lineTo(-42, -12);
-      ctx.stroke();
-
-      // 2. 两只飞奔的棕色梅花驯鹿（红鼻子 + 红围巾 + 鹿角）
-      const gallop1 = Math.sin(state.time * 9) * 0.28;
-      const gallop2 = Math.sin(state.time * 9 + 0.8) * 0.28;
-      drawWatercolorReindeer(-135, -14, gallop1);
-      drawWatercolorReindeer(-48, -10, gallop2);
-
-      // 3. 红色金边圣诞雪橇 + 礼盒 + 挥手微笑圣诞老人
-      drawSantaSleigh(72, 6);
-
-      ctx.restore();
-    }
-
-    function drawWatercolorReindeer(x, y, legPhase) {
-      ctx.save();
-      ctx.translate(x, y);
-
-      // 驯鹿身体水彩渐变
-      const bodyGrad = ctx.createLinearGradient(0, -25, 0, 20);
-      bodyGrad.addColorStop(0, '#a6693c');
-      bodyGrad.addColorStop(0.65, '#8c532b');
-      bodyGrad.addColorStop(1, '#5e3418');
-
-      // 后腿（动态奔跑）
-      ctx.strokeStyle = '#6e3f1f';
-      ctx.lineWidth = 4.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(16, 6);
-      ctx.lineTo(26 + legPhase * 12, 24);
-      ctx.lineTo(34 + legPhase * 16, 36);
-      ctx.stroke();
-      // 黑蹄
-      ctx.fillStyle = '#241811';
-      ctx.beginPath();
-      ctx.arc(34 + legPhase * 16, 36, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 前腿（腾空跃起）
-      ctx.beginPath();
-      ctx.moveTo(-16, 6);
-      ctx.lineTo(-28 - legPhase * 10, 14);
-      ctx.lineTo(-22 - legPhase * 8, 25);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(-22 - legPhase * 8, 25, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 躯干与胸口浅米色绒毛
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 24, 12, -0.08, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 白色梅花斑点
-      ctx.fillStyle = 'rgba(255, 242, 224, 0.7)';
-      [[-4, -2], [3, -4], [9, -1], [5, 2], [-8, 1]].forEach(([sx, sy]) => {
-        ctx.beginPath();
-        ctx.arc(sx, sy, 1.3, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 小短尾巴
-      ctx.fillStyle = '#f5e6d3';
-      ctx.beginPath();
-      ctx.arc(24, -4, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 颈部与头部
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.moveTo(-14, 4);
-      ctx.lineTo(-26, -18);
-      ctx.lineTo(-14, -20);
-      ctx.lineTo(-6, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      // 浅米色胸毛
-      ctx.fillStyle = '#f2dec4';
-      ctx.beginPath();
-      ctx.ellipse(-18, -2, 6, 9, -0.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 头部
-      ctx.fillStyle = '#9c6035';
-      ctx.beginPath();
-      ctx.ellipse(-26, -21, 11, 7.5, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 红色围巾（1:1 还原图二）
-      ctx.strokeStyle = '#d43535';
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.moveTo(-25, -11);
-      ctx.lineTo(-11, -9);
-      ctx.stroke();
-      // 围巾飘带
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-13, -9);
-      ctx.lineTo(-7, -2);
-      ctx.stroke();
-
-      // 树枝状鹿角
-      ctx.strokeStyle = '#c89b6e';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-21, -27);
-      ctx.lineTo(-16, -42);
-      ctx.moveTo(-18, -34);
-      ctx.lineTo(-24, -39);
-      ctx.moveTo(-17, -37);
-      ctx.lineTo(-11, -41);
-      ctx.stroke();
-
-      // 眼睛与红鼻子
-      ctx.fillStyle = '#1f140e';
-      ctx.beginPath();
-      ctx.arc(-28, -22, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#d93232';
-      ctx.beginPath();
-      ctx.arc(-36, -20, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function drawSantaSleigh(x, y) {
-      ctx.save();
-      ctx.translate(x, y);
-
-      // 1. 满载红、黄、蓝礼物盒（位于雪橇后部）
-      const drawGiftBox = (gx, gy, gw, gh, boxCol, ribCol, rot = 0) => {
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.rotate(rot);
-        ctx.fillStyle = boxCol;
-        ctx.beginPath();
-        ctx.roundRect(-gw / 2, -gh / 2, gw, gh, 2.5);
-        ctx.fill();
-        ctx.fillStyle = ribCol;
-        ctx.fillRect(-1.8, -gh / 2, 3.6, gh);
-        ctx.fillRect(-gw / 2, -1.8, gw, 3.6);
-        ctx.restore();
-      };
-
-      drawGiftBox(24, -22, 18, 18, '#e3b23c', '#c93838', -0.15); // 黄礼盒
-      drawGiftBox(12, -10, 17, 17, '#6495c9', '#f2c349', -0.1);  // 蓝礼盒
-      drawGiftBox(36, -11, 18, 19, '#d63c3c', '#f7e6b5', 0.12);  // 红礼盒
-      drawGiftBox(25, -4, 18, 16, '#43589e', '#e3b23c', 0.05);   // 深蓝礼盒
-
-      // 2. 微笑挥手的圣诞老人
-      ctx.save();
-      ctx.translate(-8, -10);
-
-      // 红色圣诞服身躯
-      ctx.fillStyle = '#cf2b2b';
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 14, 16, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 黑色腰带与金扣
-      ctx.fillStyle = '#241b18';
-      ctx.fillRect(-13, 4, 26, 4.5);
-      ctx.strokeStyle = '#f5c84c';
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(-4, 3.5, 8, 5.5);
-
-      // 挥起的右手（带白毛边）
-      const waveAngle = Math.sin(state.time * 6) * 0.25;
-      ctx.save();
-      ctx.translate(-10, -4);
-      ctx.rotate(waveAngle);
-      ctx.strokeStyle = '#cf2b2b';
-      ctx.lineWidth = 6.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-9, -11);
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-9, -11, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // 圣诞老人慈祥脸庞与蓬松白胡子
-      ctx.fillStyle = '#ffd7c2';
-      ctx.beginPath();
-      ctx.arc(-2, -16, 8.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 蓬松白胡须
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-2, -11, 10.5, 0, Math.PI);
-      ctx.arc(-8, -12, 5.5, 0, Math.PI * 2);
-      ctx.arc(4, -12, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 微笑眉眼与红鼻头
-      ctx.fillStyle = '#261a15';
-      ctx.beginPath();
-      ctx.arc(-5, -18, 1.3, 0, Math.PI * 2);
-      ctx.arc(1, -18, 1.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#eb6c6c';
-      ctx.beginPath();
-      ctx.arc(-2, -15.5, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 红色圣诞帽 + 白毛球
-      ctx.fillStyle = '#cf2b2b';
-      ctx.beginPath();
-      ctx.moveTo(-10, -21);
-      ctx.quadraticCurveTo(2, -32, 16, -24);
-      ctx.lineTo(6, -18);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(-11, -23, 18, 4.5, 2.2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(17, -24, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-
-      // 3. 红色水彩雪橇车身 + 金色卷草纹 + 金色滑撬
-      const sleighGrad = ctx.createLinearGradient(0, -15, 0, 20);
-      sleighGrad.addColorStop(0, '#d93434');
-      sleighGrad.addColorStop(0.65, '#ad1f26');
-      sleighGrad.addColorStop(1, '#7a1118');
-
-      ctx.fillStyle = sleighGrad;
-      ctx.strokeStyle = '#f5c656';
-      ctx.lineWidth = 2;
-
-      ctx.beginPath();
-      ctx.moveTo(-36, -6);
-      ctx.quadraticCurveTo(-18, -4, 4, -4);
-      ctx.quadraticCurveTo(26, -16, 48, -14);
-      ctx.quadraticCurveTo(44, 12, 24, 15);
-      ctx.lineTo(-22, 15);
-      ctx.quadraticCurveTo(-38, 12, -36, -6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // 金色雪橇滑撬底座
-      ctx.strokeStyle = '#ebb646';
-      ctx.lineWidth = 2.6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-42, 6);
-      ctx.bezierCurveTo(-48, 6, -48, 20, -34, 20);
-      ctx.lineTo(38, 20);
-      ctx.quadraticCurveTo(46, 20, 48, 14);
-      // 支撑立柱
-      ctx.moveTo(-18, 15);
-      ctx.lineTo(-18, 20);
-      ctx.moveTo(22, 15);
-      ctx.lineTo(22, 20);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    /**
-     * ============================================================================
-     * 6. 主动画循环与序列时间轴推进
-     * ============================================================================
-     */
-    let lastTimestamp = 0;
-
-    function animate(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
-      lastTimestamp = timestamp;
-      state.time += dt;
-
-      if (state.page === 1) {
-        updatePage1Timeline(dt);
-        drawPage1();
-      } else {
-        updatePage2Timeline(dt);
-        drawPage2();
-      }
-
-      requestAnimationFrame(animate);
-    }
-
-    function updatePage1Timeline(dt) {
-      if (!state.treeStarted) return;
-
-      // 阶段1：树灯从底部逐步亮到顶部（约 2.6 秒）
-      if (state.lightProgress < 1) {
-        state.lightProgress = Math.min(1, state.lightProgress + dt * 0.38);
-
-        // 触发清脆上升音阶风铃
-        const step = Math.floor(state.lightProgress * 9);
-        if (step > state.lastChimeStep) {
-          state.lastChimeStep = step;
-          audio.playBulbChime(state.lightProgress);
-        }
-
-        // 灯光到达顶部瞬间点亮八角星
-        if (state.lightProgress >= 1 && !state.starLit) {
-          state.starLit = true;
-          audio.playStarBurst();
-        }
-      }
-
-      // 阶段2：顶端八角星绽放璀璨星光
-      if (state.starLit && state.starGlow < 1) {
-        state.starGlow = Math.min(1, state.starGlow + dt * 1.4);
-      }
-
-      // 阶段3：星星亮起后，两侧芭蕾仙女小精灵优雅飞入
-      if (state.starLit && state.starGlow > 0.35 && state.fairiesProgress < 1) {
-        if (state.fairiesProgress === 0) {
-          audio.playPopSparkle();
-        }
-        state.fairiesProgress = Math.min(1, state.fairiesProgress + dt * 0.58);
-      }
-
-      // 阶段4：演出完成后展示进入第二页按钮
-      if (state.fairiesProgress >= 0.95 && !state.page1Completed) {
-        state.page1Completed = true;
-        const nextWrap = document.getElementById('ui-next-wrap');
-        nextWrap.classList.remove('hidden');
-        nextWrap.classList.add('flex');
-        requestAnimationFrame(() => {
-          nextWrap.style.opacity = '1';
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true') return;
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
         });
-      }
-    }
 
-    function updatePage2Timeline(dt) {
-      // 阶段1：两只姜饼小人从下方冒出（0s -> 1.1s）
-      if (state.gingerbreadProgress < 1) {
-        if (state.gingerbreadProgress === 0) {
-          audio.playPopSparkle();
+        // ==========================================
+        // 5. 事件绑定与持久化更新
+        // ==========================================
+        function bindEvents() {
+            // 文字编辑触发自动保存
+            document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+                el.addEventListener('input', () => {
+                    const sheet = el.closest('.sheet-3d');
+                    if (!sheet) return;
+                    const idx = Number(sheet.dataset.sheetIndex);
+                    const field = el.dataset.field;
+                    if (pages[idx] && field) {
+                        pages[idx][field] = el.innerText;
+                        triggerAutoSave();
+                    }
+                });
+            });
+
+            // 贴纸拖拽与缩放
+            document.querySelectorAll('.sticker-resize-handle').forEach(handle => {
+                handle.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    const id = handle.dataset.resizeId;
+                    const st = pages[currentIndex].stickers?.find(s => s.id === id);
+                    if (!st) return;
+
+                    const startX = e.clientX;
+                    const startSize = st.size;
+                    const el = handle.closest('.etching-sticker');
+
+                    const onMove = (ev) => {
+                        const dx = ev.clientX - startX;
+                        st.size = Math.max(36, Math.min(260, Math.round(startSize + dx * 1.4)));
+                        if (el) { el.style.width = st.size + 'px'; el.style.height = st.size + 'px'; }
+                    };
+                    const onUp = () => {
+                        window.removeEventListener('pointermove', onMove);
+                        window.removeEventListener('pointerup', onUp);
+                        triggerAutoSave();
+                    };
+                    window.addEventListener('pointermove', onMove);
+                    window.addEventListener('pointerup', onUp);
+                });
+            });
+
+            document.querySelectorAll('.etching-sticker').forEach(el => {
+                el.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('button') || e.target.closest('.sticker-resize-handle')) return;
+                    e.stopPropagation();
+                    const id = el.dataset.stickerId;
+                    selectedStickerId = id;
+                    document.querySelectorAll('.etching-sticker').forEach(s => s.classList.remove('selected'));
+                    el.classList.add('selected');
+
+                    const face = el.closest('.sheet-face');
+                    const rect = face.getBoundingClientRect();
+                    const st = pages[currentIndex].stickers?.find(s => s.id === id);
+                    if (!st) return;
+
+                    const onMove = (ev) => {
+                        st.x = Math.max(6, Math.min(94, ((ev.clientX - rect.left) / rect.width) * 100));
+                        st.y = Math.max(6, Math.min(94, ((ev.clientY - rect.top) / rect.height) * 100));
+                        el.style.left = st.x + '%';
+                        el.style.top = st.y + '%';
+                    };
+                    const onUp = () => {
+                        window.removeEventListener('pointermove', onMove);
+                        window.removeEventListener('pointerup', onUp);
+                        triggerAutoSave();
+                    };
+                    window.addEventListener('pointermove', onMove);
+                    window.addEventListener('pointerup', onUp);
+                });
+            });
         }
-        state.gingerbreadProgress = Math.min(1, state.gingerbreadProgress + dt * 0.95);
-      }
 
-      // 阶段2：姜饼小人将粉色蝴蝶结缎带放到画面最顶端（0.7s -> 2.1s）
-      if (state.gingerbreadProgress > 0.65 && state.ribbonProgress < 1) {
-        state.ribbonProgress = Math.min(1, state.ribbonProgress + dt * 0.72);
-      }
-
-      // 阶段3：圣诞老人驾着驯鹿雪橇飞过（1.6s -> 4.2s）
-      if (state.ribbonProgress > 0.65 && state.santaProgress < 1) {
-        if (!state.santaBellPlayed) {
-          state.santaBellPlayed = true;
-          audio.playSleighBells();
+        // 图像压缩工具
+        function compressImage(file, maxW = 1000, pngAlpha = false) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width, h = img.height;
+                        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL(pngAlpha ? 'image/png' : 'image/jpeg', 0.85));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
         }
-        state.santaProgress = Math.min(1, state.santaProgress + dt * 0.42);
-      }
 
-      // 阶段4：优雅浮现圣诞祝福语卡片
-      if (state.santaProgress > 0.72 && !state.blessingShown) {
-        state.blessingShown = true;
-        const blessingWrap = document.getElementById('ui-blessing-wrap');
-        blessingWrap.classList.remove('hidden');
-        blessingWrap.classList.add('flex', 'blessing-card-enter');
-      }
-    }
+        // 上传与修改操作
+        function triggerCoverUpload() { document.getElementById('upload-cover-input').click(); }
+        document.getElementById('upload-cover-input').addEventListener('change', async (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            pages[0].bgImage = await compressImage(f, 960);
+            currentIndex = 0;
+            renderBook();
+            triggerAutoSave();
+            showToast('封面背景图已更新');
+            e.target.value = '';
+        });
 
-    /**
-     * ============================================================================
-     * 7. 交互控制与页面切换逻辑
-     * ============================================================================
-     */
-    function updateAudioIcons(isOn) {
-      const iconOn = document.getElementById('icon-sound-on');
-      const iconOff = document.getElementById('icon-sound-off');
-      if (isOn) {
-        iconOn.classList.remove('hidden');
-        iconOff.classList.add('hidden');
-      } else {
-        iconOn.classList.add('hidden');
-        iconOff.classList.remove('hidden');
-      }
-    }
+        function triggerPageBgUpload() { document.getElementById('upload-page-bg-input').click(); }
+        document.getElementById('upload-page-bg-input').addEventListener('change', async (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            pages[currentIndex].bgImage = await compressImage(f, 960);
+            renderBook();
+            triggerAutoSave();
+            showToast('当前内页底图已更新');
+            e.target.value = '';
+        });
 
-    function updatePageIndicators() {
-      const d1 = document.getElementById('dot-page1');
-      const d2 = document.getElementById('dot-page2');
-      if (state.page === 1) {
-        d1.className = 'w-4 h-2 rounded-full bg-amber-300 transition-all cursor-pointer';
-        d2.className = 'w-2 h-2 rounded-full bg-white/35 transition-all cursor-pointer';
-      } else {
-        d1.className = 'w-2 h-2 rounded-full bg-white/35 transition-all cursor-pointer';
-        d2.className = 'w-4 h-2 rounded-full bg-amber-300 transition-all cursor-pointer';
-      }
-    }
+        function triggerFramePhotoUpload() { document.getElementById('upload-frame-photo-input').click(); }
+        document.getElementById('upload-frame-photo-input').addEventListener('change', async (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            pages[currentIndex].frameImage = await compressImage(f, 720);
+            renderBook();
+            triggerAutoSave();
+            showToast('相框照片已嵌入');
+            e.target.value = '';
+        });
 
-    function switchToPage1(autoStart = false) {
-      state.page = 1;
-      state.treeStarted = autoStart;
-      state.lightProgress = 0;
-      state.lastChimeStep = -1;
-      state.starLit = false;
-      state.starGlow = 0;
-      state.fairiesProgress = 0;
-      state.page1Completed = false;
-      fairyTrailLeft = [];
-      fairyTrailRight = [];
+        function triggerCustomStickerUpload() { document.getElementById('upload-custom-sticker-input').click(); }
+        document.getElementById('upload-custom-sticker-input').addEventListener('change', async (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            const url = await compressImage(f, 600, true);
+            const p = pages[currentIndex];
+            if (!p.stickers) p.stickers = [];
+            const id = 'st-' + Date.now();
+            p.stickers.push({ id, imageUrl: url, x: 50, y: 48, size: 100, rotation: 0, flipX: false, blendMultiply: false });
+            selectedStickerId = id;
+            renderBook();
+            triggerAutoSave();
+            toggleStickerDrawer();
+            showToast('自定义贴纸已添加');
+            e.target.value = '';
+        });
 
-      updatePageIndicators();
+        function toggleCurrentLace() {
+            const p = pages[currentIndex];
+            p.showLace = p.showLace === false ? true : false;
+            renderBook();
+            triggerAutoSave();
+            showToast(p.showLace ? '已显示蕾丝花边' : '已隐藏花边');
+        }
 
-      // 重置 UI
-      const startWrap = document.getElementById('ui-start-wrap');
-      const nextWrap = document.getElementById('ui-next-wrap');
-      const blessingWrap = document.getElementById('ui-blessing-wrap');
-      const prevWrap = document.getElementById('ui-prev-wrap');
+        function addNewPage() {
+            const newP = {
+                id: 'page-' + Date.now(),
+                type: 'notes',
+                showLace: true,
+                bgImage: null,
+                dateText: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                titleMain: 'Gentle Notes',
+                titleSub: 'A New Chapter',
+                bodyText: 'Write your thoughts or stories here...',
+                stickers: []
+            };
+            pages.splice(currentIndex + 1, 0, newP);
+            renderBook();
+            setTimeout(() => nextPage(), 50);
+            triggerAutoSave();
+            showToast('已新增内页');
+        }
 
-      nextWrap.classList.add('hidden');
-      nextWrap.classList.remove('flex');
-      nextWrap.style.opacity = '0';
+        function toggleStickerDrawer() { document.getElementById('sticker-drawer').classList.toggle('hidden'); }
 
-      blessingWrap.classList.add('hidden');
-      blessingWrap.classList.remove('flex', 'blessing-card-enter');
-      prevWrap.classList.add('hidden');
+        function addVectorSticker(symbol) {
+            const p = pages[currentIndex];
+            if (!p.stickers) p.stickers = [];
+            const id = 'st-' + Date.now();
+            p.stickers.push({ id, symbol, x: 50, y: 48, size: 90, rotation: 0, flipX: false, blendMultiply: false });
+            selectedStickerId = id;
+            renderBook();
+            triggerAutoSave();
+            toggleStickerDrawer();
+            showToast('贴纸已添加');
+        }
 
-      if (autoStart) {
-        startWrap.classList.add('hidden');
-      } else {
-        startWrap.classList.remove('hidden');
-        startWrap.style.opacity = '1';
-      }
-    }
+        function resizeSticker(id, d) {
+            const st = pages[currentIndex].stickers?.find(s => s.id === id);
+            if (st) { st.size = Math.max(36, Math.min(260, st.size + d)); renderBook(); triggerAutoSave(); }
+        }
 
-    function switchToPage2() {
-      audio.init();
-      if (!audio.isMuted && !audio.isPlayingBGM) {
-        audio.startBGM();
-        updateAudioIcons(true);
-      }
+        function rotateSticker(id, deg) {
+            const st = pages[currentIndex].stickers?.find(s => s.id === id);
+            if (st) { st.rotation = ((st.rotation || 0) + deg) % 360; renderBook(); triggerAutoSave(); }
+        }
 
-      state.page = 2;
-      state.gingerbreadProgress = 0;
-      state.ribbonProgress = 0;
-      state.santaProgress = 0;
-      state.santaBellPlayed = false;
-      state.blessingShown = false;
+        function flipSticker(id) {
+            const st = pages[currentIndex].stickers?.find(s => s.id === id);
+            if (st) { st.flipX = !st.flipX; renderBook(); triggerAutoSave(); }
+        }
 
-      updatePageIndicators();
+        function deleteSticker(id) {
+            const p = pages[currentIndex];
+            if (p.stickers) {
+                p.stickers = p.stickers.filter(s => s.id !== id);
+                selectedStickerId = null;
+                renderBook();
+                triggerAutoSave();
+                showToast('贴纸已删除');
+            }
+        }
 
-      document.getElementById('ui-start-wrap').classList.add('hidden');
-      document.getElementById('ui-next-wrap').classList.add('hidden');
-      document.getElementById('ui-prev-wrap').classList.remove('hidden');
+        // 备份导出与导入
+        function exportJournalBackup() {
+            try {
+                const data = { app: 'BrightJournal', version: 2, exportedAt: new Date().toISOString(), pages };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bright-journal-backup-${new Date().toISOString().slice(0,10)}.json`;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('备份文件已成功导出下载');
+            } catch (e) { showToast('导出备份失败'); }
+        }
 
-      const blessingWrap = document.getElementById('ui-blessing-wrap');
-      blessingWrap.classList.add('hidden');
-      blessingWrap.classList.remove('flex', 'blessing-card-enter');
-    }
+        function triggerImportBackup() { document.getElementById('import-backup-input').click(); }
+        document.getElementById('import-backup-input').addEventListener('change', (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const list = Array.isArray(parsed) ? parsed : parsed.pages;
+                    if (!Array.isArray(list) || list.length === 0) throw new Error();
+                    pages = list;
+                    currentIndex = 0;
+                    selectedStickerId = null;
+                    renderBook();
+                    await StorageEngine.save(pages);
+                    showToast('手帐备份已成功导入恢复');
+                } catch (err) { showToast('文件格式不正确'); }
+            };
+            reader.readAsText(f);
+            e.target.value = '';
+        });
 
-    // 绑定所有按钮事件
-    document.getElementById('btn-ignite').addEventListener('click', () => {
-      audio.init();
-      if (!audio.isMuted) {
-        audio.startBGM();
-        updateAudioIcons(true);
-      }
-      state.treeStarted = true;
-      const startWrap = document.getElementById('ui-start-wrap');
-      startWrap.style.opacity = '0';
-      setTimeout(() => startWrap.classList.add('hidden'), 450);
-    });
+        function toggleSound() {
+            paperAudio.muted = !paperAudio.muted;
+            const icon = document.getElementById('sound-icon');
+            icon.setAttribute('data-lucide', paperAudio.muted ? 'volume-x' : 'volume-2');
+            if (window.lucide) lucide.createIcons();
+            showToast(paperAudio.muted ? '已静音' : '音效已开启');
+        }
 
-    document.getElementById('btn-next-page').addEventListener('click', () => {
-      switchToPage2();
-    });
+        function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+        function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+        async function confirmReset() {
+            await StorageEngine.clear();
+            pages = JSON.parse(JSON.stringify(INITIAL_PAGES));
+            currentIndex = 0;
+            selectedStickerId = null;
+            closeResetModal();
+            renderBook();
+            showToast('已恢复为明亮蕾丝初始模板');
+        }
 
-    document.getElementById('btn-prev-page').addEventListener('click', () => {
-      switchToPage1(true);
-    });
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast-bubble');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        }
 
-    document.getElementById('dot-page1').addEventListener('click', () => {
-      switchToPage1(true);
-    });
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
 
-    document.getElementById('dot-page2').addEventListener('click', () => {
-      switchToPage2();
-    });
-
-    document.getElementById('btn-replay').addEventListener('click', () => {
-      if (state.page === 1) {
-        switchToPage1(true);
-      } else {
-        switchToPage2();
-      }
-    });
-
-    document.getElementById('btn-audio').addEventListener('click', () => {
-      const isPlaying = audio.toggleMute();
-      updateAudioIcons(isPlaying);
-    });
-
-    // 自定义祝福语弹窗交互
-    const modal = document.getElementById('modal-custom');
-    document.getElementById('btn-edit-msg').addEventListener('click', () => {
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    });
-
-    document.getElementById('btn-modal-cancel').addEventListener('click', () => {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    });
-
-    document.getElementById('btn-modal-save').addEventListener('click', () => {
-      const titleVal = document.getElementById('input-title').value.trim() || 'Merry Christmas';
-      const subVal = document.getElementById('input-subtitle').value.trim() || '愿星光点亮冬夜，圣诞老人与精灵为你送来温暖与喜悦';
-      const senderVal = document.getElementById('input-sender').value.trim() || '—— 挚友 敬祝 · 圣诞快乐';
-
-      document.getElementById('display-title').textContent = titleVal;
-      document.getElementById('display-subtitle').textContent = subVal;
-      document.getElementById('display-sender').textContent = senderVal;
-
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-
-      // 如果当前在第一页，自动跳转到第二页预览定制好的祝福语
-      if (state.page === 1) {
-        switchToPage2();
-      }
-    });
-
-    // 初始化画布与主循环
-    window.addEventListener('resize', resizeCanvas);
-    window.onload = function () {
-      resizeCanvas();
-      updatePageIndicators();
-      requestAnimationFrame(animate);
-    };
-  </script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadState();
+            renderBook();
+        });
+    </script>
 </body>
 </html>
